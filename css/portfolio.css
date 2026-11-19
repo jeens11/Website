@@ -307,6 +307,13 @@ body.portfolio-mode .classic-site { display: block; }
 .case-study--harmony .case-links a { border-color: #8d5c74; color: #f7b9d4; }
 .case-study--harmony .case-takeaway { border-color: var(--case); background: #ee6aa70d; color: #f1dbe6; }
 .case-study--harmony .case-process > summary::after { color: var(--case-soft); }
+.case-study--toast { --case: #e8b04a; --case-soft: #f3cf86; background: linear-gradient(140deg, #2b2214, #13111f 75%); border-color: #4d4130; }
+.case-study--toast .story { --story-accent: #f3cf86; }
+.case-study--toast .case-label { color: var(--case-soft); }
+.case-study--toast .project-state { border-color: #7a6440; color: #f6dfae; }
+.case-study--toast .case-links a { border-color: #8d7450; color: #f5d699; }
+.case-study--toast .case-takeaway { border-color: var(--case); background: #e8b04a0d; color: #f1e6d2; }
+.case-study--toast .case-process > summary::after { color: var(--case-soft); }
 .case-head h3 { margin-top: 14px; }
 .case-description b, .lead b { color: #fff; font-weight: 600; }
 
@@ -354,12 +361,13 @@ body.portfolio-mode .classic-site { display: block; }
 .growth { margin-top: clamp(48px, 7vw, 80px); padding: clamp(22px, 3vw, 32px); border: 1px solid #44395a; border-radius: 14px; background: linear-gradient(120deg, #2a1830 0%, #191626 48%, #16242a 100%); }
 .growth h3 { margin: 10px 0 10px; color: #f5f1fc; font: 600 clamp(24px, 3vw, 34px)/1.2 var(--display); letter-spacing: -.035em; }
 .growth > p:not(.tag) { max-width: 760px; margin: 0 0 20px; color: #cfc8e0; font-size: 15px; line-height: 1.8; }
-.growth-table { min-width: 560px; }
+.growth-table { min-width: 760px; }
 .growth-table thead th span { margin-right: 6px; color: #fff; }
 .growth-table thead th:nth-child(2) { color: #f7a8cb; }
 .growth-table thead th:nth-child(3) { color: #a3e0dc; }
+.growth-table thead th:nth-child(4) { color: #f3cf86; }
 .growth-table tbody th { width: 18%; color: #c9b8ff !important; font: 500 11px/1.7 var(--mono) !important; text-transform: uppercase; letter-spacing: .06em; }
-.growth-table td { width: 41%; color: #d6d1e4; }
+.growth-table td { width: 27%; color: #d6d1e4; }
 .growth-table b { color: #fff; }
 
 .subheading span { display: inline-grid; place-items: center; width: 30px; height: 30px; margin-right: 10px; border: 1px solid var(--accent); border-radius: 8px; color: var(--accent-soft); font: 500 12px var(--mono); vertical-align: 4px; }

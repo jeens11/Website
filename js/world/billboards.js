@@ -1,7 +1,9 @@
-// Left to right as you face the Work platform: Project 01, then Project 02.
+// Left to right as you face the Work platform: Project 01, then Project 02;
+// Project 03 stands behind the platform (`radial` pushes it further out).
 const PROJECTS = [
   { id: 'four-part-harmony', title: 'Four-Part Harmony', subtitle: 'Project 01 · Group Project 1', image: 'assets/cover-000.webp', side: -1 },
   { id: 'airsculpt', title: 'AirSculpt', subtitle: 'Project 02 · Group Project 2', image: 'assets/airsculpt/studio.webp', side: 1 },
+  { id: 'toast-conductor', title: 'Toast Conductor', subtitle: 'Project 03 · Group Project 3', image: 'assets/toast-conductor/cover-clink.webp', side: 0, radial: 46 },
 ];
 const WIDTH = 6.4;
 const HEIGHT = 4;
@@ -39,8 +41,9 @@ export function createBillboards(THREE, scene, gate, { anisotropy = 1 } = {}) {
 
   return PROJECTS.map((project) => {
     const group = new THREE.Group();
-    const x = Math.cos(gate.angle) * 35 + tangentX * project.side * 10;
-    const z = Math.sin(gate.angle) * 35 + tangentZ * project.side * 10;
+    const radial = project.radial ?? 35;
+    const x = Math.cos(gate.angle) * radial + tangentX * project.side * 10;
+    const z = Math.sin(gate.angle) * radial + tangentZ * project.side * 10;
     group.position.set(x, 0, z);
     // Face a point between the arena centre and the Projects platform.
     group.rotation.y = Math.atan2(gate.pos.x * 0.55 - x, gate.pos.z * 0.55 - z);
