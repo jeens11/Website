@@ -52,7 +52,8 @@ document.addEventListener('portfolio:enter-world', async () => {
     return;
   }
   intro.hidden = false;
-  intro.classList.remove('done');
+  intro.classList.remove('done', 'is-choosing');
+  intro.classList.add('is-loading');
   if (worldStart) return;
   const introStatus = intro.querySelector('[role="status"]');
   worldStart = startWorld({
@@ -82,6 +83,7 @@ document.getElementById('cancelWorld').addEventListener('click', () => {
 // Number keys jump straight to a section while in the world (1 = Work … 6 = Contact).
 document.addEventListener('keydown', (event) => {
   if (event.metaKey || event.ctrlKey || event.altKey || document.body.classList.contains('portfolio-mode')) return;
+  if (!intro.hidden) return;
   if (!document.getElementById('lightbox').hidden || event.target.closest?.('input, textarea, select')) return;
   const match = /^Digit([1-9])$/.exec(event.code);
   const section = match && portfolioSections[Number(match[1]) - 1];
@@ -99,8 +101,9 @@ function supportsWebGL() {
   }
 }
 
-// The 3D world is the home screen. Links to a specific section open the
-// non-3D view there, and devices without WebGL get it straight away.
+// Visitors choose between the portfolio page and the 3D world before anything
+// heavy loads. Links to a specific section open the page there, and devices
+// without WebGL get the page straight away.
 const target = location.hash.slice(1);
 if (document.body.classList.contains('portfolio-mode') || !supportsWebGL()) {
   dismissIntro();
@@ -111,5 +114,13 @@ if (document.body.classList.contains('portfolio-mode') || !supportsWebGL()) {
   }
   await navigation.openClassic(target);
 } else {
-  navigation.closeClassic();
+  const chooseClassic = document.getElementById('chooseClassic');
+  chooseClassic.addEventListener('click', () => {
+    dismissIntro();
+    navigation.openClassic('home');
+  });
+  document.getElementById('chooseWorld').addEventListener('click', () => {
+    navigation.closeClassic();
+  });
+  chooseClassic.focus({ preventScroll: true });
 }

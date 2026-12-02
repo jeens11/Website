@@ -1,12 +1,12 @@
 JAWAD NAHEEN SHAMIM — PORTFOLIO
 
-The website opens in the drivable 3D world (the home screen). Six numbered
-destinations sit around the arena: 01 Work, 02 Skills, 03 Philosophy,
-04 Experience, 05 About, 06 Contact. The same order and numbers are used in
-every menu, tab, map marker and page. Press 1-6 to jump to a section, or use
-"View without 3D" for an ordinary scrolling page with everything on it. Links
-to a section (for example /#projects) open that view there. Devices without
-WebGL get it automatically.
+The website opens on a short welcome screen with two choices: "Read the
+portfolio" (an ordinary scrolling page, opens instantly) or "Explore the 3D
+world" (a drivable world with six numbered destinations: 01 Work, 02 Skills,
+03 Philosophy, 04 Experience, 05 About, 06 Contact). The 3D world only loads if
+it is chosen. Visitors can switch between the two at any time from the top
+bar. Links to a section (for example /#projects) skip the welcome screen and
+open the page there. Devices without WebGL go straight to the page.
 
 UPDATE THE LIVE WEBSITE THROUGH GITHUB
 1. Download and unzip jawad-portfolio-final.zip.

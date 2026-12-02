@@ -128,15 +128,17 @@ export function createNavigation({ sections, controls, audio }) {
 
   function loadSection(section) {
     if (!contentCache.has(section.id)) {
+      // One quiet retry: a dropped connection should not blank a whole section.
+      const request = () => fetch(section.file).then((response) => {
+        if (!response.ok) {
+          throw new Error(`Could not load ${section.file}`);
+        }
+
+        return response.text();
+      });
       contentCache.set(
         section.id,
-        fetch(section.file).then((response) => {
-          if (!response.ok) {
-            throw new Error(`Could not load ${section.file}`);
-          }
-
-          return response.text();
-        }).catch((error) => {
+        request().catch(() => new Promise((resolve) => setTimeout(resolve, 400)).then(request)).catch((error) => {
           contentCache.delete(section.id);
           throw error;
         }),

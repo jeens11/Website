@@ -27,6 +27,11 @@
     <figure class="case-media"><video controls playsinline preload="none" poster="assets/cover-000.webp"><source src="assets/four-part-harmony-demo.mp4" type="video/mp4"><source src="assets/four-part-harmony-demo.webm" type="video/webm">Your browser cannot play this video. <a href="assets/four-part-harmony-demo.mp4" download>Download the demo</a>.</video><figcaption>Demo of the final build: wake teammates, then watch and change how they connect.</figcaption></figure>
   </div>
 
+  <dl class="glance" aria-label="At a glance">
+    <div><dt>The problem</dt><dd>Show who each of four teammates is, and how the team works together, using one button per person.</dd></div>
+    <div><dt>What we built</dt><dd>A web app where each tap wakes a teammate as a musician. Personality survey data sets their rhythm, and teammates fall into sync when they get along.</dd></div>
+    <div><dt>What I learned</dt><dd>Animation can show a relationship, but people still need a short label to read it.</dd></div>
+  </dl>
   <section class="contrib-block" aria-label="My contributions to Four-Part Harmony">
     <h4>My contributions</h4>
     <ol class="contrib-list">
@@ -42,7 +47,7 @@
   <ol class="story" aria-label="Four-Part Harmony design process">
     <li class="story-step" data-project-id="fph-step-1">
       <div class="story-copy">
-        <span>Step 01 · Diverge</span>
+        <span>Step 1 of 4 · Diverge</span>
         <h4>Explore many identities</h4>
         <p>We started with one quick concept per teammate (anime, gym, travel, events), then a shared room. Each idea was recognizable, but each behaved like a separate profile. None showed the <em>team</em>.</p>
         <p>My interface sketch tested a stage where four sleeping teammates wait for a tap to wake up.</p>
@@ -54,7 +59,7 @@
     </li>
     <li class="story-step" data-project-id="fph-step-2">
       <div class="story-copy">
-        <span>Step 02 · Converge</span>
+        <span>Step 2 of 4 · Converge</span>
         <h4>Choose one shared metaphor</h4>
         <p>We compared four directions against criteria from the brief: identity, team dynamics, interaction potential, novelty, clarity, and feasibility. Only the <b>band</b> was strong on both identity and team dynamics. Each person’s sound showed who they were, and whether their rhythms synced showed how they got along.</p>
         <p>Each character got a small prop that hints at their personality. Mine wears a headset, a nod to my event work.</p>
@@ -66,7 +71,7 @@
     </li>
     <li class="story-step">
       <div class="story-copy">
-        <span>Step 03 · Prototype</span>
+        <span>Step 3 of 4 · Prototype</span>
         <h4>Make relationships tangible</h4>
         <p>Personality became behaviour: activity sets tempo, organization sets timing precision, extraversion sets size and bounce, agreeableness sets how readily a rhythm follows others.</p>
         <p>Watching wasn’t enough, so we added <b>dragging</b>: proximity sets how strongly two teammates influence each other, and people can test whether a pair will sync.</p>
@@ -78,7 +83,7 @@
     </li>
     <li class="story-step" data-project-id="fph-step-4">
       <div class="story-copy">
-        <span>Step 04 · Evaluate &amp; refine</span>
+        <span>Step 4 of 4 · Evaluate &amp; refine</span>
         <h4>Make the feedback readable</h4>
         <p>Walkthroughs and a heuristic review showed where first-time users got lost. We acted on what we found:</p>
         <ul class="finding-list">
@@ -129,6 +134,11 @@
     <figure class="case-media"><video controls playsinline preload="none" poster="assets/airsculpt/studio.webp"><source src="assets/airsculpt/demo.mp4" type="video/mp4">Watch the <a href="assets/airsculpt/demo.mp4">AirSculpt demonstration video</a>.</video><figcaption>Final demo: an expert teaches, a novice sculpts on their own clay, and guidance stays attached to the 3D object.</figcaption></figure>
   </div>
 
+  <dl class="glance" aria-label="At a glance">
+    <div><dt>The problem</dt><dd>Teach the hand movement behind a sculpting technique when the expert and the learner are in different places.</dd></div>
+    <div><dt>What we built</dt><dd>A webcam sculpting studio where the learner follows a ghost of the expert’s stroke, gets push and pull feedback, and can join a whole-class session by QR code.</dd></div>
+    <div><dt>What I learned</dt><dd>Feedback works best when it tells the learner what to change and where.</dd></div>
+  </dl>
   <section class="contrib-block" aria-label="My contributions to AirSculpt">
     <h4>My contributions</h4>
     <ol class="contrib-list">
@@ -144,7 +154,7 @@
   <ol class="story" aria-label="AirSculpt design progression">
     <li class="story-step" data-project-id="as-step-1">
       <div class="story-copy">
-        <span>Step 01 · Diverge &amp; compare</span>
+        <span>Step 1 of 4 · Diverge &amp; compare</span>
         <h4>Pick an input anyone can use</h4>
         <p>We sketched three embodied inputs: a phone as a wand, a tracked stylus, and webcam hand tracking. Then we compared them for expressiveness, teaching value, and equipment needs. <b>Webcam pinch</b> won because it only needs a laptop.</p>
         <p>The index finger places the brush, and a deliberate pinch starts a stroke, so pointing never edits by accident. A labelled mouse mode keeps the lesson going when tracking fails.</p>
@@ -157,7 +167,7 @@
     </li>
     <li class="story-step">
       <div class="story-copy">
-        <span>Step 02 · Prototype</span>
+        <span>Step 2 of 4 · Prototype</span>
         <h4>Teach through a ghost</h4>
         <p>The expert’s stroke streams to the learner as a translucent ghost, while the learner’s clay stays separate. The learner still has to make every stroke themselves.</p>
         <p>Private sessions set up expert and novice roles, and a replay lets the learner review the movement as often as they need.</p>
@@ -169,7 +179,7 @@
     </li>
     <li class="story-step" data-project-id="as-step-3">
       <div class="story-copy">
-        <span>Step 03 · Test &amp; refine</span>
+        <span>Step 3 of 4 · Test &amp; refine</span>
         <h4>Show the next correction</h4>
         <p>The first build exposed a misleading metric: a global score rated <b>untouched clay at about 97%</b>. Scoring only the region the expert edited made progress reflect the skill being taught.</p>
         <p>A single tint didn’t tell the learner what to do, so we made the feedback directional. <b>Blue</b> means pull and <b>orange-red</b> means push. The expert can also point at the learner’s clay without changing it.</p>
@@ -182,7 +192,7 @@
     </li>
     <li class="story-step">
       <div class="story-copy">
-        <span>Step 04 · Extend</span>
+        <span>Step 4 of 4 · Extend</span>
         <h4>Bring the whole class in</h4>
         <p>Students join by QR code and sculpt their own clay on their phones. A live class wall lets the expert watch everyone’s progress at once.</p>
         <p>The lesson works the same way for a whole class. The expert demonstrates and reviews while every student practises on their own clay.</p>
@@ -223,6 +233,11 @@
     <figure class="case-media case-media--portrait"><video controls playsinline preload="none" poster="assets/toast-conductor/demo-poster.jpg" width="404" height="720"><source src="assets/toast-conductor/demo.mp4" type="video/mp4">Your browser cannot play this video. <a href="assets/toast-conductor/demo.mp4" download>Download the demo</a>.</video><figcaption>Demo of the working breadboard prototype, filmed from above (1 min 29 s). The small servo is still wired on the board, but the “absent friend” feature is switched off in code (<code>ENABLE_ABSENT_FRIEND 0</code>) and plays no part in the demo.</figcaption></figure>
   </div>
 
+  <dl class="glance" aria-label="At a glance">
+    <div><dt>The problem</dt><dd>Help the people at a dinner table share a toast without turning the meal into a game.</dd></div>
+    <div><dt>What we built</dt><dd>Coasters and a centrepiece, prototyped on an Arduino breadboard, that propose a toast, count raised glasses and celebrate when everyone joins.</dd></div>
+    <div><dt>What I learned</dt><dd>At a shared table, short and gentle feedback works better than loud prompts.</dd></div>
+  </dl>
   <section class="contrib-block" aria-label="My contributions to Toast Conductor">
     <h4>My contributions</h4>
     <ol class="contrib-list">
@@ -238,7 +253,7 @@
   <ol class="story" aria-label="Toast Conductor design process">
     <li class="story-step" data-project-id="tc-step-1">
       <div class="story-copy">
-        <span>Step 01 · Diverge &amp; converge</span>
+        <span>Step 1 of 4 · Diverge &amp; converge</span>
         <h4>Start from the meal</h4>
         <p>We brainstormed seven moments at a meal: a last-piece plate, a flower that opens while people linger, a teapot that nudges you to refill someone else’s cup, and more. Then we compared them on three questions: does it bring people into one action, is the response easy to read, and can we build it with the UNO kit?</p>
         <p>The <b>toast</b> won because it has a clear start, a shared middle and an obvious finish.</p>
@@ -250,7 +265,7 @@
     </li>
     <li class="story-step">
       <div class="story-copy">
-        <span>Step 02 · Low-fidelity prototype</span>
+        <span>Step 2 of 4 · Low-fidelity prototype</span>
         <h4>One display, hidden sensors</h4>
         <p>Top-down and section sketches placed four coasters around a single centrepiece, so the group shares one display instead of four screens. A floating coaster top presses a hidden button when a glass sits on it.</p>
         <p>A storyboard fixed the order of feedback: press TOAST, glasses rise, the meter fills, and every light flashes when the last glass joins.</p>
@@ -263,7 +278,7 @@
     </li>
     <li class="story-step" data-project-id="tc-step-3">
       <div class="story-copy">
-        <span>Step 03 · Walk through &amp; iterate</span>
+        <span>Step 3 of 4 · Walk through &amp; iterate</span>
         <h4>Decide how much to ask of people</h4>
         <p>Most of our time went into deciding how much the device should ask of the people at the table. We walked through awkward situations, and each one led to a change:</p>
         <ul class="finding-list">
@@ -281,7 +296,7 @@
     </li>
     <li class="story-step" data-project-id="tc-step-4">
       <div class="story-copy">
-        <span>Step 04 · Functional prototype</span>
+        <span>Step 4 of 4 · Functional prototype</span>
         <h4>Make the group visible</h4>
         <p>The breadboard runs a non-blocking program with six states: <b>Idle</b>, <b>Proposing</b>, <b>Gathering</b>, <b>Celebrating</b> and <b>Returning</b>, plus <b>Fizzled</b> if the toast stalls. A 74HC595 shift register drives eight LEDs (four coaster lights and a four-step meter) from three pins, freeing the rest for the LCD, buttons and sensor.</p>
         <p>The LCD only ever shows progress for the whole group, such as “2 of 4 raised”, “One more glass…” and finally “CHEERS!”.</p>
@@ -347,4 +362,4 @@
     <article class="project-card"><p class="tag">Node.js · Express · JavaScript · MySQL</p><h4>HistoraDB</h4><p>Designed a relational platform for historical figures and built tested endpoints for search, filtering, CRUD, authentication, and admin.</p><strong class="metric">12-table schema · 50+ endpoints · &lt;100ms P95</strong></article>
   </div>
 </section>
-<footer class="section-footer"><span>Sketch · compare · prototype · evaluate · refine</span><span>Next: 02 · Skills</span></footer>
+<footer class="section-footer"><span>Sketch · compare · prototype · evaluate · refine</span><a href="#skills" data-area="skills">Next section: 02 · Skills</a></footer>

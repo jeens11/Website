@@ -20,11 +20,30 @@
       // everything else starts in the 3D world.
       if (/^#(?!home$|world$)./.test(location.hash)) document.body.classList.add('portfolio-mode');
     </script>
-    <div class="intro" id="intro">
-      <div class="intro-mark">Jawad Naheen Shamim</div>
-      <div class="intro-bar"><i></i></div>
-      <p role="status">Opening the 3D world…</p>
-      <button class="classic-toggle" id="cancelWorld" type="button">Skip the 3D world</button>
+    <div class="intro is-choosing" id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+      <div class="intro-inner">
+        <p class="intro-kicker">CPSC 581 · Design portfolio · Fall 2026</p>
+        <h1 class="intro-mark" id="introTitle">Jawad Naheen Shamim</h1>
+        <div class="intro-choose">
+          <p class="intro-question">How would you like to view the portfolio?</p>
+          <div class="intro-choices">
+            <button class="intro-choice intro-choice--primary" id="chooseClassic" type="button">
+              <b>Read the portfolio</b>
+              <span>A normal scrolling page with the three case studies, skills and design philosophy. Opens instantly.</span>
+            </button>
+            <button class="intro-choice" id="chooseWorld" type="button">
+              <b>Explore the 3D world</b>
+              <span>Drive a small car between the six sections. Uses the keyboard or touch, and takes a few seconds to load.</span>
+            </button>
+          </div>
+          <p class="intro-note">You can switch between the two at any time from the top bar.</p>
+        </div>
+        <div class="intro-loading">
+          <div class="intro-bar"><i></i></div>
+          <p role="status">Opening the 3D world…</p>
+          <button class="classic-toggle" id="cancelWorld" type="button">Read the portfolio instead</button>
+        </div>
+      </div>
     </div>
     <header class="topbar">
       <div class="topbar-inner">

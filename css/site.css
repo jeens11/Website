@@ -193,6 +193,16 @@
 .subheading > small .beyond-badge { margin: 0 2px; }
 
 
+/* On this page: a short contents list at the top of longer sections. */
+.section-contents { grid-column: 4 / -1 !important; margin: calc(var(--s7) * -0.5) 0 var(--s4); }
+.section-contents > span { display: block; margin-bottom: var(--s2); color: var(--ink-3); font: 400 var(--t-micro) var(--mono); }
+.section-contents ol { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); margin: 0; padding: 0; list-style: none; }
+.section-contents a { font-size: var(--t-small); text-decoration: underline; text-decoration-color: var(--rule); }
+.section-contents a:hover { text-decoration-color: var(--mark); }
+.section-contents b { margin-right: 6px; color: var(--mark); font: 400 var(--t-micro) var(--mono); }
+[data-project-id] { scroll-margin-top: 120px; }
+.section-footer a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--mark); }
+
 .section-footer {
   display: flex; justify-content: space-between; gap: var(--s4);
   margin-top: var(--s8); padding-top: var(--s3);
@@ -258,6 +268,12 @@ figcaption code { font: 400 .8125rem var(--mono); color: var(--ink-2); }
 @media (max-width: 600px) { .case-media--portrait { grid-template-columns: 1fr; } .case-media--portrait video { width: 100%; max-height: 80vh; } .case-media--portrait figcaption { max-width: none; margin-top: var(--s2); } }
 figcaption { margin-top: var(--s2); color: var(--ink-3); font-size: var(--t-small); line-height: 1.5; }
 figcaption b { color: var(--mark); font-weight: 500; }
+
+/* At a glance: the three things a reader needs before the detail. */
+.glance { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--gap); margin: var(--s7) 0 0; }
+.glance > div { padding-top: var(--s3); border-top: 1px solid var(--rule-ink); }
+.glance dt { margin-bottom: var(--s2); color: var(--mark); font: 400 var(--t-micro) var(--mono); }
+.glance dd { margin: 0; color: var(--ink); font: 400 1.125rem/1.45 var(--serif); }
 
 /* My contributions: a ledger, not cards. */
 .contrib-block { display: grid; grid-template-columns: subgrid; margin-top: var(--s8); }
@@ -547,6 +563,8 @@ figcaption b { color: var(--mark); font-weight: 500; }
   .section-heading .section-meta { grid-row: 3; margin-top: var(--s2); }
   .lead, .ref-note, .philosophy, .contact-intro, .contact-email, .contact-links, .case-team, .ref-list { grid-column: 1 / -1 !important; }
   .case-takeaway { grid-column: 1 / -1 !important; }
+  .section-contents { grid-column: 1 / -1 !important; }
+  .glance { grid-template-columns: 1fr; row-gap: var(--s4); }
   .subheading .sh-num, .subheading .sh-text, .subheading > small { grid-column: 1 / -1; }
   .subheading .sh-num { margin-bottom: var(--s2); }
 
