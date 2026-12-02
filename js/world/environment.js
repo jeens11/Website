@@ -1,7 +1,9 @@
 // The landscape the destinations sit in: prairie ground that rises into
 // foothills, the Rockies on the western horizon, a road network (roundabout,
 // ring road, six gently curving avenues), kerbs, markings, direction signs,
-// a dry-stone boundary wall, and instanced pines, aspens and rocks.
+// a dry-stone boundary wall, and instanced pines, aspens and rocks. West of the
+// wall a glacier-fed turquoise lake sits under a jagged valley of peaks, with a
+// canoe dock and a rockpile on its near shore (a nod to Moraine Lake and Lake Louise).
 import { materials } from './architecture.js';
 
 export const LAYOUT = {
@@ -25,12 +27,27 @@ function noise(x, z) {
     + Math.cos(x * 0.021 - z * 0.033) * 0.9;
 }
 
+// The glacial lake, an ellipse just beyond the western wall.
+export const LAKE = { x: -92, z: 14, rx: 19, rz: 33, level: -0.35 };
+
+/** 0 at the lake centre, 1 on its shore, growing outward. */
+export function lakeDistance(x, z) {
+  return Math.hypot((x - LAKE.x) / LAKE.rx, (z - LAKE.z) / LAKE.rz);
+}
+
 /** Ground height: flat where you drive, rising into foothills outside the wall (higher to the west). */
 export function terrainHeight(x, z) {
   const r = Math.hypot(x, z);
   if (r < 50) return 0;
   const west = Math.max(0, -x / r);
-  return smooth(50, 115, r) * (2.6 + noise(x, z) * 2.2 + west * 5) + Math.max(0, r - 120) * 0.06 * (1 + west);
+  const hills = smooth(50, 115, r) * (2.6 + noise(x, z) * 2.2 + west * 5) + Math.max(0, r - 120) * 0.06 * (1 + west);
+  // The land falls gently to the lake (so you can see it over the wall), the basin
+  // drops below the water line, and the far shore climbs steeply toward the peaks.
+  const d = lakeDistance(x, z);
+  const nearSide = x > LAKE.x ? 1 : 0;
+  const approach = smooth(1, nearSide ? 1.9 : 1.35, d);
+  const basin = (1 - smooth(0.55, 1.02, d)) * -2.2 + smooth(0.92, 1.04, d) * 0.15;
+  return d < 1.02 ? Math.min(basin, LAKE.level - 0.15 + smooth(0.9, 1.02, d) * 0.5) : hills * approach + 0.15 * (1 - approach);
 }
 
 /** Polyline points (x, z) for the avenue from the roundabout to a destination. */
@@ -238,6 +255,83 @@ export function createEnvironment(THREE, scene, { sections, anisotropy = 1 }) {
     cap.scale.copy(mountain.scale);
     scene.add(cap);
   });
+
+  // ---- The glacial lake and its valley -------------------------------------
+  // Rock flour from the glaciers turns these lakes that bright, milky turquoise.
+  const water = new THREE.Mesh(
+    new THREE.CircleGeometry(1, 64).rotateX(-Math.PI / 2),
+    new THREE.MeshStandardMaterial({ color: 0x2aaebd, emissive: 0x0d6670, emissiveIntensity: 0.35, roughness: 0.18, metalness: 0.15 }),
+  );
+  water.scale.set(LAKE.rx * 1.06, 1, LAKE.rz * 1.06);
+  water.position.set(LAKE.x, LAKE.level, LAKE.z);
+  water.receiveShadow = true;
+  scene.add(water);
+  // A paler band where the shallows meet the shore.
+  const shallows = new THREE.Mesh(
+    new THREE.RingGeometry(0.9, 1.06, 64).rotateX(-Math.PI / 2),
+    new THREE.MeshBasicMaterial({ color: 0x8fd6d3, transparent: true, opacity: 0.55, depthWrite: false }),
+  );
+  shallows.scale.copy(water.scale).multiplyScalar(1 / 1.06);
+  shallows.position.set(LAKE.x, LAKE.level + 0.02, LAKE.z);
+  scene.add(shallows);
+
+  // A tight row of jagged, snow-dusted peaks right behind the lake, closer and
+  // sharper than the main range, so the water sits in a steep valley.
+  const valleyRock = new THREE.MeshStandardMaterial({ color: 0x9eaabb, emissive: 0x72809a, emissiveIntensity: 0.55, roughness: 0.95, flatShading: true, fog: false });
+  const valleyPeaks = [
+    [152, 205, 62, 22], [159, 214, 78, 24], [165, 204, 68, 20], [171, 218, 86, 26], [177, 206, 64, 20],
+    [183, 216, 80, 24], [189, 204, 60, 20], [195, 214, 74, 22], [201, 204, 58, 20], [207, 212, 66, 22],
+  ];
+  valleyPeaks.forEach(([deg, r, h, base], index) => {
+    const a = (deg * Math.PI) / 180;
+    const x = LAKE.x * 0.4 + Math.cos(a) * r;
+    const z = Math.sin(a) * r;
+    const y = terrainHeight(x, z) - 4;
+    const sides = 4 + (index % 2);
+    const peak = new THREE.Mesh(new THREE.ConeGeometry(base, h, sides, 1), valleyRock);
+    peak.position.set(x, y + h / 2, z);
+    peak.rotation.y = index * 2.3;
+    peak.rotation.z = (index % 3 - 1) * 0.06;
+    peak.scale.set(1.2, 1, 0.9);
+    scene.add(peak);
+    const capH = h * 0.38;
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(base * 0.38, capH, sides, 1), snowMaterial);
+    cap.position.set(x, y + h - capH / 2 + 0.4, z);
+    cap.rotation.copy(peak.rotation);
+    cap.scale.copy(peak.scale);
+    scene.add(cap);
+  });
+
+  // A small timber canoe dock on the near (east) shore, with three red canoes.
+  const dockX = LAKE.x + LAKE.rx * 0.93;
+  const dock = new THREE.Group();
+  dock.position.set(dockX, LAKE.level, LAKE.z - 4);
+  dock.rotation.y = -Math.PI / 2;
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.16, 7), m.timber);
+  deck.position.set(0, 0.55, 2.6);
+  deck.castShadow = deck.receiveShadow = true;
+  dock.add(deck);
+  for (const [px, pz] of [[-1, 0], [1, 0], [-1, 2.6], [1, 2.6], [-1, 5.6], [1, 5.6]]) {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 1.6, 6), m.timberDark);
+    post.position.set(px, 0, pz);
+    dock.add(post);
+  }
+  const canoeMaterial = new THREE.MeshStandardMaterial({ color: 0xb8382e, roughness: 0.6 });
+  const canoeInside = new THREE.MeshStandardMaterial({ color: 0x7a4a2c, roughness: 0.8 });
+  [[-2.1, 1.6, 0.05], [-2.4, 4.4, -0.08], [2.2, 3.4, 0.1]].forEach(([cx, cz, yaw]) => {
+    const canoe = new THREE.Group();
+    const hull = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), canoeMaterial);
+    hull.scale.set(0.42, 0.32, 2.3);
+    hull.position.y = 0.22;
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.04, 3.6), canoeInside);
+    seat.position.y = 0.2;
+    canoe.add(hull, seat);
+    canoe.position.set(cx, 0.02, cz);
+    canoe.rotation.y = yaw;
+    hull.castShadow = true;
+    dock.add(canoe);
+  });
+  scene.add(dock);
 
   // ---- Roads -----------------------------------------------------------------
   const asphalt = new THREE.MeshStandardMaterial({ color: 0x55585c, roughness: 0.92, side: THREE.DoubleSide });
@@ -515,6 +609,7 @@ export function createEnvironment(THREE, scene, { sections, anisotropy = 1 }) {
       const x = Math.cos(a) * r;
       const z = Math.sin(a) * r;
       if (rng() > 0.35 + smooth(50, 90, r) * 0.6) continue;
+      if (lakeDistance(x, z) < 1.25 || (x < 0 && Math.abs(z - LAKE.z) < LAKE.rz * 0.8 && x > LAKE.x)) continue;
       const kind = rng() < 0.72 ? pineList : aspenList;
       kind.push([x, terrainHeight(x, z), z, 0.9 + rng() * 0.8, rng() * Math.PI * 2]);
     }
@@ -523,7 +618,17 @@ export function createEnvironment(THREE, scene, { sections, anisotropy = 1 }) {
       const r = LAYOUT.wall + 2 + rng() * 60;
       const x = Math.cos(a) * r;
       const z = Math.sin(a) * r;
+      if (lakeDistance(x, z) < 1.1) continue;
       rockList.push([x, terrainHeight(x, z) + 0.1, z, 0.6 + rng() * 1.4, rng() * 6]);
+    }
+    // A heap of boulders at the near end of the lake, like the rockpile at Moraine Lake.
+    for (let i = 0; i < 26; i += 1) {
+      const a = rng() * Math.PI * 2;
+      const rr = Math.sqrt(rng()) * 4.5;
+      const x = LAKE.x + LAKE.rx * 0.9 + Math.cos(a) * rr * 0.8;
+      const z = LAKE.z + LAKE.rz * 0.55 + Math.sin(a) * rr;
+      const height = (4.5 - rr) * 0.45;
+      rockList.push([x, Math.max(terrainHeight(x, z), LAKE.level) + height, z, 1.1 + rng() * 1.3, rng() * 6]);
     }
 
     const instanced = (geometry, material, list, tilt = 0) => {
