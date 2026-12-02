@@ -1,6 +1,6 @@
 // Beside the starting car, on the right of the opening view.
-const POST_X = 6.5;
-const POST_Z = 8;
+const POST_X = 5.4;
+const POST_Z = 21.5;
 
 function makeBoardTexture(THREE, section) {
   const canvas = document.createElement('canvas');
@@ -37,21 +37,11 @@ export function createSignpost(THREE, scene, gates) {
   group.position.set(POST_X, 0, POST_Z);
   scene.add(group);
 
-  const postMaterial = new THREE.MeshStandardMaterial({ color: 0xefe9dd, emissive: 0x2c2b27, emissiveIntensity: 0.6, metalness: 0.4, roughness: 0.35 });
+  const postMaterial = new THREE.MeshStandardMaterial({ color: 0x34383f, metalness: 0.45, roughness: 0.55 });
   const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 4.7, 10), postMaterial);
   pole.position.y = 2.35;
   pole.castShadow = true;
   group.add(pole);
-  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), new THREE.MeshBasicMaterial({ color: 0xe0c9a6 }));
-  cap.position.y = 4.78;
-  group.add(cap);
-  const ring = new THREE.Mesh(
-    new THREE.RingGeometry(0.7, 0.82, 40),
-    new THREE.MeshBasicMaterial({ color: 0xe0c9a6, transparent: true, opacity: 0.6, depthWrite: false }),
-  );
-  ring.rotation.x = -Math.PI / 2;
-  ring.position.y = 0.03;
-  group.add(ring);
 
   const boardGeometry = new THREE.PlaneGeometry(2.6, 0.5);
   const boards = gates.map((gate, index) => {
@@ -71,5 +61,10 @@ export function createSignpost(THREE, scene, gates) {
     return { gate, meshes: [front, back] };
   });
 
-  return { boards, hitboxes: boards.flatMap((board) => board.meshes) };
+  return {
+    boards,
+    hitboxes: boards.flatMap((board) => board.meshes),
+    position: group.position,
+    colliders: [{ type: 'circle', x: POST_X, z: POST_Z, r: 0.3 }],
+  };
 }

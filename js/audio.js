@@ -12,13 +12,14 @@ export function createAudio() {
   let sfxBus;
   let engine = null;
   let drift = null;
-  let enabled = true;
+  // Sound is off until the visitor turns it on.
+  let enabled = false;
   let drivingActive = true;
   let lastHover = 0;
   const listeners = new Set();
 
   try {
-    enabled = localStorage.getItem(STORAGE_KEY) !== 'off';
+    enabled = localStorage.getItem(STORAGE_KEY) === 'on';
   } catch {
     /* storage unavailable */
   }

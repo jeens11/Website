@@ -6,7 +6,9 @@ function angleDelta(from, to) {
 
 // Braking deceleration in drive-physics.js is 18 units/s², so v² / 36 is the stopping distance.
 const BRAKE_FACTOR = 36;
-const GIVE_UP_MS = 25000;
+const GIVE_UP_MS = 30000;
+// Intermediate waypoints are passed through, not stopped at.
+const PASS_RADIUS = 4.5;
 
 /**
  * Drives the car to a point by writing the same throttle, brake and steering
@@ -16,10 +18,19 @@ const GIVE_UP_MS = 25000;
 export function createAutopilot(driveState) {
   let target = null;
   let startedAt = 0;
+  // Stuck recovery: if the car stops making progress, reverse and turn briefly.
+  let progressAt = 0;
+  let progressX = 0;
+  let progressZ = 0;
+  let recoverUntil = 0;
 
   function start(destination, now = performance.now()) {
     target = destination;
     startedAt = now;
+    progressAt = now;
+    progressX = driveState.car.x;
+    progressZ = driveState.car.z;
+    recoverUntil = 0;
   }
 
   function cancel() {
@@ -31,6 +42,36 @@ export function createAutopilot(driveState) {
   function update(now) {
     if (!target) return false;
     const { car } = driveState;
+    if (Math.hypot(car.x - progressX, car.z - progressZ) > 1) {
+      progressAt = now;
+      progressX = car.x;
+      progressZ = car.z;
+    } else if (now - progressAt > 2200 && now > recoverUntil) {
+      recoverUntil = now + 1100;
+      progressAt = now;
+    }
+    if (now < recoverUntil) {
+      driveState.autoInput = { forward: false, brake: true, turn: car.steer > 0 ? -1 : 1, throttle: 0 };
+      return false;
+    }
+    // Follow the road waypoints first, then head for the destination itself.
+    while (target.route?.length && Math.hypot(target.route[0].x - car.x, target.route[0].z - car.z) < PASS_RADIUS) {
+      target.route.shift();
+    }
+    const waypoint = target.route?.[0];
+    if (waypoint) {
+      const wx = waypoint.x - car.x;
+      const wz = waypoint.z - car.z;
+      const turn = angleDelta(car.heading, Math.atan2(-wx, -wz));
+      driveState.autoInput = {
+        forward: true,
+        brake: false,
+        turn: clamp(-turn * 2.2, -1, 1),
+        throttle: clamp(0.85 - Math.abs(turn) / 1.6, 0.3, 0.85),
+      };
+      if (now - startedAt > GIVE_UP_MS) cancel();
+      return false;
+    }
     const dx = target.x - car.x;
     const dz = target.z - car.z;
     const distance = Math.hypot(dx, dz);

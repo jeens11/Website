@@ -5,7 +5,7 @@
  * easy to extend without coupling them to the renderer.
  */
 export function createDriveState() {
-  const start = { x: 0, z: 10, heading: 0 };
+  const start = { x: 0, z: 17, heading: 0 };
 
   return {
     input: {

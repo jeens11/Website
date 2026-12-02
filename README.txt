@@ -63,11 +63,16 @@ sky drifts slowly between dusk and midnight, and the headlights brighten as
 it darkens. Visiting all six sections sets off fireworks and shows the resume,
 email and non-3D links.
 
-In the world, boards beside the landmarks preview what is inside: three
-project screenshots at Work, "What I learned" and "Beyond the course" at
-Skills, and "Design for discovery" (values) and "Keep & drop" at Philosophy.
-Drive up to one and press E (or tap Open), or click it, to jump straight to
-that part of the page.
+The 3D world is a small town in the Calgary foothills at golden hour. A
+roundabout, a ring road and six avenues lead to one building per section:
+a maker workshop (Skills), a sandstone colonnade (Philosophy), curved
+terracotta towers (Experience), a campus hall with a clock tower (About) and
+a post office (Contact). Work is an exhibition of three project buildings: a
+music pavilion (Four-Part Harmony), a sculpture gallery (AirSculpt) and a
+cafe (Toast Conductor). Panels in front of them open the matching page.
+Buildings, trees and signs are solid; R resets the car if it gets stuck.
+Sound is off by default. "Graphics: High/Low" in the top bar turns shadows
+and most of the forest off for slower devices.
 
 PERFORMANCE
 Phones and low-core machines render at a lower resolution without shadows.
@@ -90,14 +95,13 @@ js/world/world.js          Three.js scene, render loop, and destination interact
 js/world/camera-rig.js     Fixed-distance chase camera and destination framing
 js/world/player.js         Car model and Three.js visual synchronization
 js/world/destinations.js   Portfolio landmarks, landing pads, labels, and boost pads
-js/world/billboards.js     Project screenshot boards and section preview boards
+js/world/billboards.js     Exhibition panels and the three project buildings
+js/world/architecture.js   Building designs and shared materials
+js/world/environment.js    Terrain, mountains, roads, signs, wall, trees and rocks
 js/world/autopilot.js      Auto-drive to a map/signpost destination
-js/world/signpost.js       Signpost by the start pointing to each section
 js/world/sky.js            Slow dusk-to-midnight sky, fog and light cycle
 js/world/tips.js           One-time contextual driving tips
 js/world/minimap.js        Map drawing and current-car marker
-js/world/decoration.js     Center particle sculpture, neon skyline pillars, floating sparks
-js/world/effects.js        Drift smoke, sparks and boost flame particles
 js/audio.js                Synthesized engine, drift, boost, UI sounds and music
 sections/*.html            One editable content file per portfolio destination
 assets/                    Project visuals, report, demo video, and resume

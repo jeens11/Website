@@ -308,3 +308,20 @@ body.is-boosting .speedo-readout strong { color: var(--night-mark); }
 
 .world-coordinate { bottom: 150px; }
 body.has-driven .world-coordinate { bottom: var(--s5); }
+
+/* ---------- Simplified HUD: the environment comes first ---------- */
+.speedo, .world-coordinate { display: none !important; }
+.scene-hint { max-width: min(560px, calc(100vw - 220px)); font-family: var(--sans); }
+.scene-hint p { margin: 0; color: var(--night-body); font-size: var(--t-micro); line-height: 2; }
+.hero-projects { margin: var(--s4) 0 0; padding-top: var(--s3); border-top: 1px solid var(--night-rule); color: var(--night-muted); font-size: var(--t-micro); line-height: 1.8; pointer-events: auto; }
+.hero-projects a { margin-right: var(--s2); color: var(--night-ink); font-weight: 500; text-decoration: underline; text-decoration-color: var(--night-mark); text-underline-offset: 3px; }
+@media (min-width: 601px) and (pointer: fine) { .hero { width: min(380px, 34vw); } }
+@media (max-width: 600px), (pointer: coarse) {
+  .hero-steps, .hero > p:not(.hero-projects) { display: none; }
+  .hero h1 { font-size: 1.625rem; }
+  .hero-projects { margin-top: var(--s2); }
+}
+@media (max-width: 900px) { .graphics-toggle { align-self: flex-start; margin-top: var(--s2); } }
+
+/* The welcome card steps aside for good once the visitor starts driving. */
+body.has-driven .hero { opacity: 0; visibility: hidden; transition: opacity .5s ease, visibility .5s; }

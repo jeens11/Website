@@ -1,135 +1,101 @@
 import { stepDrive } from './drive-physics.js';
 
-const WHEEL_RADIUS = 0.36;
-const MAX_STEER_ANGLE = 0.55; // radians the front wheels can turn
+const WHEEL_RADIUS = 0.38;
+const MAX_STEER_ANGLE = 0.5; // radians the front wheels can turn
 
+/**
+ * A compact hatchback in the site's deep blue. Forward is local -Z.
+ * The body (`chassis`) leans and pitches; the wheels stay planted, steer at
+ * the front and roll with the ground speed.
+ */
 export function createPlayer(THREE, scene, driveState) {
   const car = new THREE.Group();
   car.name = 'portfolio-car';
-  car.scale.setScalar(1.12);
   scene.add(car);
-
-  // `chassis` leans and pitches; wheels stay planted on the ground.
   const chassis = new THREE.Group();
   car.add(chassis);
 
-  const body = new THREE.MeshStandardMaterial({ color: 0x23272f, emissive: 0x000000, emissiveIntensity: 0, metalness: 0.45, roughness: 0.35 });
-  const white = new THREE.MeshStandardMaterial({ color: 0xf4f1ea, emissive: 0x1e1d1a, emissiveIntensity: 0.3, metalness: 0.3, roughness: 0.3 });
-  const cyan = new THREE.MeshStandardMaterial({ color: 0x1e40af, emissive: 0x1e40af, emissiveIntensity: 0.6, metalness: 0.2, roughness: 0.3 });
-  const glass = new THREE.MeshStandardMaterial({ color: 0x15161a, metalness: 0.6, roughness: 0.15, emissive: 0x2a2620, emissiveIntensity: 0.5 });
-  const tire = new THREE.MeshStandardMaterial({ color: 0x0b0b0c, roughness: 0.9 });
-  const rim = new THREE.MeshStandardMaterial({ color: 0xd2cdc2, emissive: 0x37342d, emissiveIntensity: 0.4, metalness: 0.8, roughness: 0.25 });
-  const lamp = new THREE.MeshBasicMaterial({ color: 0xfff4c8 });
-  const brakeLamp = new THREE.MeshBasicMaterial({ color: 0xd8432f });
+  const paint = new THREE.MeshStandardMaterial({ color: 0x24408e, metalness: 0.35, roughness: 0.38 });
+  const trim = new THREE.MeshStandardMaterial({ color: 0x1b1d21, roughness: 0.7 });
+  const glass = new THREE.MeshStandardMaterial({ color: 0x1f2a36, metalness: 0.5, roughness: 0.12 });
+  const tyreMat = new THREE.MeshStandardMaterial({ color: 0x151618, roughness: 0.92 });
+  const rimMat = new THREE.MeshStandardMaterial({ color: 0xc8c9cc, metalness: 0.75, roughness: 0.3 });
+  const headMat = new THREE.MeshStandardMaterial({ color: 0xfff6dc, emissive: 0xfff0c8, emissiveIntensity: 0.55 });
+  const brakeMat = new THREE.MeshStandardMaterial({ color: 0x8e1d1d, emissive: 0xc22a22, emissiveIntensity: 0.25 });
+  const reverseMat = new THREE.MeshStandardMaterial({ color: 0xdedcd5, emissive: 0xffffff, emissiveIntensity: 0 });
 
-  function box(width, height, depth, material, x, y, z, parent = chassis) {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), material);
+  function box(w, h, d, material, x, y, z, parent = chassis) {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
     mesh.position.set(x, y, z);
+    mesh.castShadow = true;
     parent.add(mesh);
     return mesh;
   }
 
-  // Forward is local -Z. The nose carries the headlights.
-  box(2, 0.5, 3.6, body, 0, 0.62, 0);
-  box(1.8, 0.2, 0.9, body, 0, 0.82, -1.25).rotation.x = 0.18;           // sloped hood
-  box(1.5, 0.6, 1.65, glass, 0, 1.12, 0.2);                              // cabin
-  box(1.62, 0.09, 1.78, white, 0, 1.46, 0.2);                            // roof
-  box(0.14, 0.02, 3.4, white, 0, 0.9, 0).position.y = 0.885;             // center stripe
-  box(2.1, 0.12, 3.3, cyan, 0, 0.36, 0);                                 // glowing skirt
-  box(1.9, 0.12, 0.28, white, 0, 0.4, -1.85);                            // front splitter
-  // Spoiler
-  box(1.9, 0.09, 0.5, white, 0, 1.24, 1.72);
-  box(0.1, 0.4, 0.1, white, -0.7, 1.02, 1.7);
-  box(0.1, 0.4, 0.1, white, 0.7, 1.02, 1.7);
-  // Lights
-  box(0.4, 0.15, 0.08, lamp, -0.65, 0.78, -1.81);
-  box(0.4, 0.15, 0.08, lamp, 0.65, 0.78, -1.81);
-  const tailL = box(0.5, 0.14, 0.08, brakeLamp, -0.62, 0.74, 1.81);
-  const tailR = box(0.5, 0.14, 0.08, brakeLamp, 0.62, 0.74, 1.81);
+  // Body: lower shell, shoulder, bonnet and tailgate.
+  box(1.86, 0.5, 3.9, paint, 0, 0.62, 0);
+  box(1.8, 0.16, 1.1, paint, 0, 0.94, -1.35).rotation.x = 0.08;      // bonnet
+  // Cabin with glazing and pillars.
+  box(1.6, 0.62, 1.95, glass, 0, 1.18, 0.22);
+  box(1.66, 0.08, 2.02, paint, 0, 1.52, 0.25);                       // roof
+  for (const x of [-0.8, 0.8]) {
+    box(0.07, 0.62, 0.1, paint, x, 1.18, -0.72);                     // A pillars
+    box(0.07, 0.62, 0.12, paint, x, 1.18, 1.17);                     // C pillars
+    box(0.12, 0.1, 0.22, trim, x * 1.13, 1.05, -0.62);               // mirrors
+  }
+  // Bumpers and sills.
+  box(1.9, 0.26, 0.22, trim, 0, 0.44, -1.98);
+  box(1.9, 0.26, 0.22, trim, 0, 0.44, 1.98);
+  for (const x of [-0.94, 0.94]) box(0.06, 0.14, 2.2, trim, x, 0.42, 0);
+  // Wheel arches (dark, so the wheels read clearly).
+  for (const x of [-0.92, 0.92]) for (const z of [-1.28, 1.28]) box(0.08, 0.5, 1.05, trim, x, 0.62, z);
+  // Lights.
+  box(0.46, 0.13, 0.06, headMat, -0.6, 0.76, -1.96);
+  box(0.46, 0.13, 0.06, headMat, 0.6, 0.76, -1.96);
+  const tailL = box(0.42, 0.14, 0.06, brakeMat, -0.62, 0.8, 1.96);
+  const tailR = box(0.42, 0.14, 0.06, brakeMat, 0.62, 0.8, 1.96);
+  box(0.16, 0.1, 0.05, reverseMat, -0.25, 0.8, 1.97);
+  box(0.16, 0.1, 0.05, reverseMat, 0.25, 0.8, 1.97);
 
-  // Wheels: pivot (steers) > spinner (rolls). Front pivots turn, rear stay straight.
+  // Wheels: pivot (steers) > spinner (rolls).
   const wheels = [];
-  for (const x of [-1.05, 1.05]) {
-    for (const z of [-1.2, 1.2]) {
+  const tyreGeometry = new THREE.CylinderGeometry(WHEEL_RADIUS, WHEEL_RADIUS, 0.3, 22);
+  const rimGeometry = new THREE.CylinderGeometry(WHEEL_RADIUS * 0.6, WHEEL_RADIUS * 0.6, 0.32, 18);
+  const spokeGeometry = new THREE.BoxGeometry(0.33, WHEEL_RADIUS * 1.08, 0.07);
+  for (const x of [-0.96, 0.96]) {
+    for (const z of [-1.28, 1.28]) {
       const pivot = new THREE.Group();
       pivot.position.set(x, WHEEL_RADIUS, z);
       car.add(pivot);
       const spinner = new THREE.Group();
       pivot.add(spinner);
-
-      const tyre = new THREE.Mesh(new THREE.CylinderGeometry(WHEEL_RADIUS, WHEEL_RADIUS, 0.3, 24), tire);
+      const tyre = new THREE.Mesh(tyreGeometry, tyreMat);
       tyre.rotation.z = Math.PI / 2;
+      tyre.castShadow = true;
       spinner.add(tyre);
-      const disc = new THREE.Mesh(new THREE.CylinderGeometry(WHEEL_RADIUS * 0.68, WHEEL_RADIUS * 0.68, 0.32, 20), rim);
-      disc.rotation.z = Math.PI / 2;
-      spinner.add(disc);
-      // Spokes make the rolling visible.
-      for (let s = 0; s < 3; s += 1) {
-        const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.34, WHEEL_RADIUS * 1.25, 0.06), tire);
-        spoke.rotation.x = (s / 3) * Math.PI;
-        spoke.position.x = Math.sign(x) * 0.01;
+      const rim = new THREE.Mesh(rimGeometry, rimMat);
+      rim.rotation.z = Math.PI / 2;
+      spinner.add(rim);
+      for (let s = 0; s < 5; s += 1) {
+        const spoke = new THREE.Mesh(spokeGeometry, trim);
+        spoke.rotation.x = (s / 5) * Math.PI;
         spinner.add(spoke);
       }
-      const tread = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.05, 0.1), cyan);
-      tread.position.set(0, WHEEL_RADIUS - 0.02, 0);
-      spinner.add(tread);
-
       wheels.push({ pivot, spinner, front: z < 0 });
     }
   }
 
-  // Headlight
-  const headlight = new THREE.SpotLight(0xfff0d0, 90, 38, 0.55, 0.6, 1.5);
-  headlight.position.set(0, 0.9, -1.6);
-  headlight.target.position.set(0, 0, -14);
+  // A soft headlight pool on the road ahead (no visible beams in daylight).
+  const headlight = new THREE.SpotLight(0xfff0d0, 18, 26, 0.5, 0.7, 1.6);
+  headlight.position.set(0, 0.8, -1.9);
+  headlight.target.position.set(0, 0, -12);
   chassis.add(headlight, headlight.target);
-
-  car.traverse((object) => {
-    if (object.isMesh) object.castShadow = true;
-  });
-
-  // Visible headlight beams (added after the shadow pass setup so they cast none).
-  // They fade in as the sky darkens; see setNight().
-  const beamCanvas = document.createElement('canvas');
-  beamCanvas.width = 4;
-  beamCanvas.height = 128;
-  const beamContext = beamCanvas.getContext('2d');
-  const beamGradient = beamContext.createLinearGradient(0, 0, 0, 128);
-  beamGradient.addColorStop(0, 'rgba(255,255,255,.9)');
-  beamGradient.addColorStop(1, 'rgba(255,255,255,0)');
-  beamContext.fillStyle = beamGradient;
-  beamContext.fillRect(0, 0, 4, 128);
-  const beamMaterial = new THREE.MeshBasicMaterial({
-    color: 0xfff1cf, map: new THREE.CanvasTexture(beamCanvas), transparent: true, opacity: 0,
-    blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
-  });
-  const beamLength = 10;
-  const beamGeometry = new THREE.ConeGeometry(1.5, beamLength, 20, 1, true);
-  for (const x of [-0.65, 0.65]) {
-    const beam = new THREE.Mesh(beamGeometry, beamMaterial);
-    // Apex at the lamp, opening forward (-Z) and tilting slightly toward the ground.
-    beam.rotation.x = Math.PI / 2 - 0.07;
-    beam.position.set(x, 0.72, -1.85 - beamLength / 2);
-    chassis.add(beam);
-  }
-
-  /** 0 = dusk, 1 = midnight: headlights matter more in the dark. */
-  function setNight(night) {
-    beamMaterial.opacity = 0.03 + 0.13 * night;
-    headlight.intensity = 50 + 70 * night;
-  }
-
-  const underglow = new THREE.PointLight(0xe0c9a6, 5, 8, 2);
-  underglow.position.set(0, 0.2, 0);
-  car.add(underglow);
-  const glowColor = new THREE.Color();
 
   let roll = 0;
   let pitch = 0;
   let spin = 0;
   let steerAngle = 0;
   let lastSpeed = 0;
-  let bounce = 0;
 
   function reset() {
     const { start, car: state } = driveState;
@@ -152,44 +118,31 @@ export function createPlayer(THREE, scene, driveState) {
     car.position.z = state.z;
     car.rotation.y = state.heading;
 
-    // Front wheels visibly turn toward the steering input (right turn = negative Y).
-    const targetSteer = -state.steer * MAX_STEER_ANGLE * (drifting ? 1.25 : 1);
-    steerAngle += (targetSteer - steerAngle) * (1 - Math.exp(-14 * delta));
-
-    // Rolling: wheel angular speed = ground speed / radius. Forward is -Z, so
-    // a positive speed rotates the wheel negatively about X.
+    const targetSteer = -state.steer * MAX_STEER_ANGLE * (drifting ? 1.2 : 1);
+    steerAngle += (targetSteer - steerAngle) * (1 - Math.exp(-12 * delta));
     spin -= (state.speed / WHEEL_RADIUS) * delta;
     wheels.forEach(({ pivot, spinner, front }) => {
       pivot.rotation.y = front ? steerAngle : 0;
       spinner.rotation.x = spin;
     });
 
-    // Body roll into turns, pitch under acceleration/braking, small road bounce.
+    // Gentle body roll in turns and pitch under acceleration/braking.
     const accel = delta > 0 ? (state.speed - lastSpeed) / delta : 0;
     lastSpeed = state.speed;
-    const speedNorm = Math.min(1, Math.abs(state.speed) / 15);
-    const targetRoll = state.steer * speedNorm * 0.075 + state.slip * 0.012;
-    const targetPitch = Math.max(-0.05, Math.min(0.05, accel * 0.004));
-    roll += (targetRoll - roll) * (1 - Math.exp(-8 * delta));
-    pitch += (targetPitch - pitch) * (1 - Math.exp(-8 * delta));
-    bounce = Math.abs(state.speed) > 0.3 ? Math.sin(now * 0.02) * 0.012 * speedNorm : 0;
+    const speedNorm = Math.min(1, Math.abs(state.speed) / 14);
+    const targetRoll = state.steer * speedNorm * 0.05 + state.slip * 0.01;
+    const targetPitch = clamp(accel * 0.003, -0.035, 0.035);
+    roll += (targetRoll - roll) * (1 - Math.exp(-7 * delta));
+    pitch += (targetPitch - pitch) * (1 - Math.exp(-7 * delta));
     chassis.rotation.z = roll;
     chassis.rotation.x = pitch;
-    // Slide angle: the car body yaws a little off its travel line in a drift.
-    chassis.rotation.y = -state.slip * 0.045;
-    chassis.position.y = bounce;
+    chassis.rotation.y = -state.slip * 0.04;
 
-    // Brake lights flare when braking or reversing.
     const braking = input.keys.has('down') || input.joyY < -0.22 || Boolean(driveState.autoInput?.brake);
-    brakeLamp.color.setHex(braking ? 0xf07a5e : 0xa8321f);
-    tailL.scale.y = tailR.scale.y = braking ? 1.6 : 1;
-
-    // Underglow shifts color with the driving mode.
-    glowColor.set(movement.boosting ? 0xf08a5d : (drifting && Math.abs(state.slip) > 0.5 ? 0xe07a55 : 0xe0c9a6));
-    underglow.color.lerp(glowColor, 1 - Math.exp(-10 * delta));
-    cyan.emissive.copy(underglow.color);
-    cyan.color.copy(underglow.color);
-    underglow.intensity = movement.boosting ? 14 : 6;
+    const reversing = state.speed < -0.2;
+    brakeMat.emissiveIntensity = braking && !reversing ? 1.6 : 0.25;
+    reverseMat.emissiveIntensity = reversing ? 1.2 : 0;
+    tailL.scale.y = tailR.scale.y = braking ? 1.3 : 1;
 
     const driving = Math.abs(state.speed) > 0.08 || inputIsActive(input);
     document.body.classList.toggle('is-driving', driving);
@@ -197,7 +150,11 @@ export function createPlayer(THREE, scene, driveState) {
     return { ...movement, drifting, braking };
   }
 
-  return { car, update, reset, setNight };
+  return { car, update, reset, setNight() {} };
+}
+
+function clamp(value, min, max) {
+  return Math.min(max, Math.max(min, value));
 }
 
 function inputIsActive(input) {

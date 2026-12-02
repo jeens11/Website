@@ -55,8 +55,9 @@
         <button class="menu-button" id="menuButton" type="button" aria-expanded="false" aria-controls="siteNav">Menu</button>
         <nav class="nav" id="siteNav" aria-label="Portfolio sections">
           <button class="classic-toggle" id="classicToggle" type="button">View without 3D</button>
-          <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true" aria-label="Toggle sound">
-            <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound-label">Sound on</span>
+          <button class="classic-toggle graphics-toggle" id="graphicsToggle" type="button" aria-pressed="true">Graphics: High</button>
+          <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="false" aria-label="Toggle sound">
+            <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound-label">Sound off</span>
           </button>
         </nav>
       </div>
@@ -68,12 +69,13 @@
     <div class="hero" id="home">
       <div class="eyebrow">CPSC 581 · Design portfolio · Fall 2026</div>
       <h1>Jawad Naheen Shamim</h1>
-      <p>Computer science student at the University of Calgary, designing interactive systems you learn by trying. This is my CPSC 581 portfolio, laid out as a small town you can drive through.</p>
+      <p>My CPSC 581 portfolio as a small town in the foothills. Each building holds one part of it.</p>
       <ol class="hero-steps" aria-label="How to explore">
         <li><span aria-hidden="true">1</span><em class="only-keys">Drive with <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></em><em class="only-touch">Drag the joystick to drive</em></li>
-        <li><span aria-hidden="true">2</span>Stop at a lit platform</li>
+        <li><span aria-hidden="true">2</span>Follow the signs to a building</li>
         <li><span aria-hidden="true">3</span><em class="only-keys">Press <kbd>E</kbd> to open it</em><em class="only-touch">Tap Open</em></li>
       </ol>
+      <p class="hero-projects">Open a project now: <a href="#four-part-harmony" data-project="four-part-harmony">Four-Part Harmony</a> <a href="#airsculpt" data-project="airsculpt">AirSculpt</a> <a href="#toast-conductor" data-project="toast-conductor">Toast Conductor</a></p>
       <div class="hero-links">
         <a href="#projects" data-area="projects">Open my work</a>
         <button type="button" data-open-classic>View without 3D</button>
@@ -97,9 +99,7 @@
     </aside>
 
     <aside class="scene-hint" aria-label="Keyboard controls">
-      <div class="control-row"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span class="control-name">Drive &amp; steer</span><kbd class="wide">SPACE</kbd><span class="control-name">Drift</span><kbd>R</kbd><span class="control-name">Reset</span></div>
-      <div class="control-row"><kbd>E</kbd><span class="control-name">Open nearby</span><kbd>1</kbd><span class="control-name">to</span><kbd>6</kbd><span class="control-name">Jump to a section</span></div>
-      <p>Arrow keys work too · click a platform or map marker to open it</p>
+      <p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows to drive · <kbd>E</kbd> open · <kbd>R</kbd> reset · <kbd>1</kbd> to <kbd>6</kbd> jump to a section</p>
     </aside>
 
     <div class="speedo" id="speedo" aria-hidden="true">

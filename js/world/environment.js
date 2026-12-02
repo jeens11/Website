@@ -1,0 +1,585 @@
+// The landscape the destinations sit in: prairie ground that rises into
+// foothills, the Rockies on the western horizon, a road network (roundabout,
+// ring road, six gently curving avenues), kerbs, markings, direction signs,
+// a dry-stone boundary wall, and instanced pines, aspens and rocks.
+import { materials } from './architecture.js';
+
+export const LAYOUT = {
+  roundabout: 8.6,      // centre-line radius of the roundabout
+  ring: 24,             // centre-line radius of the ring road
+  gate: 32.5,           // destination radius
+  spokeStart: 11.4,
+  spokeEnd: 28.8,
+  roadHalf: 2.8,
+  wall: 48.5,
+};
+
+const smooth = (a, b, x) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+function noise(x, z) {
+  return Math.sin(x * 0.061 + 1.3) * Math.cos(z * 0.047 - 0.7) * 0.6
+    + Math.sin(x * 0.13 + z * 0.09) * 0.25
+    + Math.cos(x * 0.021 - z * 0.033) * 0.9;
+}
+
+/** Ground height: flat where you drive, rising into foothills outside the wall (higher to the west). */
+export function terrainHeight(x, z) {
+  const r = Math.hypot(x, z);
+  if (r < 50) return 0;
+  const west = Math.max(0, -x / r);
+  return smooth(50, 115, r) * (2.6 + noise(x, z) * 2.2 + west * 5) + Math.max(0, r - 120) * 0.06 * (1 + west);
+}
+
+/** Polyline points (x, z) for the avenue from the roundabout to a destination. */
+export function spokePoints(THREE, angle, index) {
+  const bend = (index % 2 ? 1 : -1) * 0.075;
+  const polar = [
+    [LAYOUT.spokeStart, angle],
+    [15, angle],
+    [19.5, angle + bend],
+    [LAYOUT.ring, angle + bend * 0.4],
+    [LAYOUT.spokeEnd, angle],
+  ];
+  const curve = new THREE.CatmullRomCurve3(polar.map(([r, a]) => new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r)));
+  return curve.getPoints(48).map((p) => [p.x, p.z]);
+}
+
+/** A flat strip following a polyline, `halfWidth` either side of an offset line. */
+function ribbon(THREE, points, halfWidth, { offset = 0, closed = false, y = 0.02 } = {}) {
+  const positions = [];
+  const indices = [];
+  const n = points.length;
+  for (let i = 0; i < n; i += 1) {
+    const prev = points[closed ? (i - 1 + n) % n : Math.max(0, i - 1)];
+    const next = points[closed ? (i + 1) % n : Math.min(n - 1, i + 1)];
+    let tx = next[0] - prev[0];
+    let tz = next[1] - prev[1];
+    const length = Math.hypot(tx, tz) || 1;
+    tx /= length; tz /= length;
+    const nx = -tz;
+    const nz = tx;
+    const [px, pz] = points[i];
+    positions.push(px + nx * (offset + halfWidth), y, pz + nz * (offset + halfWidth));
+    positions.push(px + nx * (offset - halfWidth), y, pz + nz * (offset - halfWidth));
+  }
+  const segments = closed ? n : n - 1;
+  for (let i = 0; i < segments; i += 1) {
+    const a = i * 2;
+    const b = ((i + 1) % n) * 2;
+    indices.push(a, b, a + 1, a + 1, b, b + 1);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  // Force normals up (winding can vary with direction).
+  const normals = geometry.attributes.normal;
+  for (let i = 0; i < normals.count; i += 1) normals.setXYZ(i, 0, 1, 0);
+  return geometry;
+}
+
+/** Merge many simple geometries (position + normal + optional colour) into one. */
+function merge(THREE, parts) {
+  const position = [];
+  const normal = [];
+  const color = [];
+  const tint = new THREE.Color();
+  for (const { geometry, color: hex } of parts) {
+    const g = geometry.index ? geometry.toNonIndexed() : geometry;
+    position.push(...g.attributes.position.array);
+    normal.push(...g.attributes.normal.array);
+    tint.set(hex ?? 0xffffff);
+    for (let i = 0; i < g.attributes.position.count; i += 1) color.push(tint.r, tint.g, tint.b);
+  }
+  const merged = new THREE.BufferGeometry();
+  merged.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
+  merged.setAttribute('normal', new THREE.Float32BufferAttribute(normal, 3));
+  merged.setAttribute('color', new THREE.Float32BufferAttribute(color, 3));
+  return merged;
+}
+
+/** Split a polyline into dash quads, skipping places where `keep(x, z)` is false. */
+function dashes(points, dash, gap, keep) {
+  const out = [];
+  let carry = 0;
+  let on = true;
+  let current = [];
+  for (let i = 1; i < points.length; i += 1) {
+    const [ax, az] = points[i - 1];
+    const [bx, bz] = points[i];
+    const length = Math.hypot(bx - ax, bz - az);
+    let t = 0;
+    while (t < length) {
+      const step = Math.min(length - t, (on ? dash : gap) - carry);
+      const x = ax + ((bx - ax) * (t + step)) / length;
+      const z = az + ((bz - az) * (t + step)) / length;
+      if (on) {
+        if (!current.length) current.push([ax + ((bx - ax) * t) / length, az + ((bz - az) * t) / length]);
+        current.push([x, z]);
+      }
+      t += step;
+      carry += step;
+      if (carry >= (on ? dash : gap) - 1e-6) {
+        if (on && current.length > 1 && current.every(([px, pz]) => keep(px, pz))) out.push(current);
+        current = [];
+        carry = 0;
+        on = !on;
+      }
+    }
+  }
+  return out;
+}
+
+function ringPoints(radius, count = 160) {
+  return Array.from({ length: count }, (_, i) => {
+    const a = (i / count) * Math.PI * 2;
+    return [Math.cos(a) * radius, Math.sin(a) * radius];
+  });
+}
+
+function makeSignTexture(THREE, section) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 640;
+  canvas.height = 160;
+  const context = canvas.getContext('2d');
+  context.fillStyle = '#fbfbf9';
+  context.fillRect(0, 0, 640, 160);
+  context.fillStyle = section.color;
+  context.fillRect(0, 0, 18, 160);
+  context.fillStyle = '#575757';
+  context.font = '500 40px "IBM Plex Sans", Arial, sans-serif';
+  context.fillText(section.number, 44, 98);
+  context.fillStyle = '#161616';
+  context.font = '600 56px "IBM Plex Sans", Arial, sans-serif';
+  context.fillText(section.label, 120, 100);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+function makeEntranceTexture(THREE) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1600;
+  canvas.height = 300;
+  const context = canvas.getContext('2d');
+  context.fillStyle = '#d8c19a';
+  context.fillRect(0, 0, 1600, 300);
+  context.fillStyle = '#2a2622';
+  context.font = '600 104px "IBM Plex Sans", Arial, sans-serif';
+  context.textAlign = 'center';
+  context.fillText('Jawad Naheen Shamim', 800, 150);
+  context.fillStyle = '#4a4238';
+  context.font = '500 46px "IBM Plex Sans", Arial, sans-serif';
+  context.fillText('CPSC 581 · Design portfolio · Fall 2026', 800, 234);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+export function createEnvironment(THREE, scene, { sections, anisotropy = 1 }) {
+  const m = materials(THREE);
+  const colliders = [];
+  const angles = sections.map((_, index) => -Math.PI / 2 + index * ((Math.PI * 2) / sections.length));
+  const spokes = angles.map((angle, index) => spokePoints(THREE, angle, index));
+
+  // ---- Ground and foothills -----------------------------------------------
+  const groundGeometry = new THREE.CircleGeometry(LAYOUT.wall + 2, 96);
+  groundGeometry.rotateX(-Math.PI / 2);
+  const ground = new THREE.Mesh(groundGeometry, new THREE.MeshStandardMaterial({ color: 0x8c9a5c, roughness: 1 }));
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  const terrainGeometry = new THREE.RingGeometry(LAYOUT.wall + 1.5, 330, 120, 48);
+  terrainGeometry.rotateX(-Math.PI / 2);
+  const tp = terrainGeometry.attributes.position;
+  const tc = [];
+  const grass = new THREE.Color(0x8c9a5c);
+  const dry = new THREE.Color(0xb7a36f);
+  const rock = new THREE.Color(0x8a8576);
+  const shade = new THREE.Color();
+  for (let i = 0; i < tp.count; i += 1) {
+    const x = tp.getX(i);
+    const z = tp.getZ(i);
+    const h = terrainHeight(x, z);
+    tp.setY(i, h);
+    shade.copy(grass).lerp(dry, smooth(55, 140, Math.hypot(x, z)) * (0.6 + 0.4 * noise(z, x))).lerp(rock, smooth(10, 22, h) * 0.6);
+    tc.push(shade.r, shade.g, shade.b);
+  }
+  terrainGeometry.setAttribute('color', new THREE.Float32BufferAttribute(tc, 3));
+  terrainGeometry.computeVertexNormals();
+  const terrain = new THREE.Mesh(terrainGeometry, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true }));
+  terrain.receiveShadow = true;
+  scene.add(terrain);
+
+  // ---- The Rockies on the western horizon ---------------------------------
+  // Distant ranges read cool and blue-grey (atmospheric perspective), so they skip the warm haze.
+  const rockMaterial = new THREE.MeshStandardMaterial({ color: 0xa9b5c8, emissive: 0x7b8aa3, emissiveIntensity: 0.55, roughness: 0.95, flatShading: true, fog: false });
+  const snowMaterial = new THREE.MeshStandardMaterial({ color: 0xf2f4f7, emissive: 0xc8d0dc, emissiveIntensity: 0.55, roughness: 0.8, flatShading: true, fog: false });
+  const peaks = [
+    [158, 250, 95, 62], [170, 270, 120, 75], [183, 255, 105, 70], [196, 285, 135, 82], [209, 262, 92, 64],
+    [222, 290, 115, 70], [236, 268, 88, 58], [146, 300, 80, 66], [250, 300, 70, 60], [132, 285, 60, 58],
+  ];
+  peaks.forEach(([deg, r, h, base], index) => {
+    const a = (deg * Math.PI) / 180;
+    const x = Math.cos(a) * r * 1.3;
+    const z = Math.sin(a) * r * 1.3;
+    const mountain = new THREE.Mesh(new THREE.ConeGeometry(base, h, 5 + (index % 3), 1), rockMaterial);
+    mountain.position.set(x, h / 2 - 6, z);
+    mountain.rotation.y = index * 1.7;
+    mountain.scale.set(1.25, 1, 0.8);
+    scene.add(mountain);
+    const capH = h * 0.32;
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(base * 0.32, capH, 5 + (index % 3), 1), snowMaterial);
+    cap.position.set(x, h - 6 - capH / 2 + 0.6, z);
+    cap.rotation.y = mountain.rotation.y;
+    cap.scale.copy(mountain.scale);
+    scene.add(cap);
+  });
+
+  // ---- Roads -----------------------------------------------------------------
+  const asphalt = new THREE.MeshStandardMaterial({ color: 0x55585c, roughness: 0.92, side: THREE.DoubleSide });
+  const kerb = new THREE.MeshStandardMaterial({ color: 0xc9c3b6, roughness: 0.95, side: THREE.DoubleSide });
+  const paint = new THREE.MeshBasicMaterial({ color: 0xf1ede2, side: THREE.DoubleSide });
+  const roadParts = [];
+  const kerbParts = [];
+  const paintParts = [];
+  const half = LAYOUT.roadHalf;
+
+  const roundabout = ringPoints(LAYOUT.roundabout, 96);
+  const ring = ringPoints(LAYOUT.ring, 200);
+  roadParts.push(ribbon(THREE, roundabout, half, { closed: true, y: 0.02 }));
+  roadParts.push(ribbon(THREE, ring, half, { closed: true, y: 0.02 }));
+  spokes.forEach((points) => roadParts.push(ribbon(THREE, points, half, { y: 0.024 })));
+
+  // Pavements on the outside of the ring and both sides of each avenue, with gaps at junctions.
+  const nearSpoke = (x, z, margin) => angles.some((angle) => {
+    const a = Math.atan2(z, x);
+    const diff = Math.abs(Math.atan2(Math.sin(a - angle), Math.cos(a - angle)));
+    return diff * Math.hypot(x, z) < margin;
+  });
+  const splitRuns = (points, keep, closed) => {
+    const runs = [];
+    let run = [];
+    const list = closed ? [...points, points[0]] : points;
+    list.forEach((p) => {
+      if (keep(p[0], p[1])) run.push(p);
+      else { if (run.length > 1) runs.push(run); run = []; }
+    });
+    if (run.length > 1) runs.push(run);
+    return runs;
+  };
+  splitRuns(ring, (x, z) => !nearSpoke(x, z, half + 2.2), true)
+    .forEach((run) => kerbParts.push(ribbon(THREE, run, 0.7, { offset: -(half + 0.7), y: 0.05 })));
+  splitRuns(ring, (x, z) => !nearSpoke(x, z, half + 2.2), true)
+    .forEach((run) => kerbParts.push(ribbon(THREE, run, 0.25, { offset: half + 0.25, y: 0.05 })));
+  splitRuns(roundabout, (x, z) => !nearSpoke(x, z, half + 1.6), true)
+    .forEach((run) => kerbParts.push(ribbon(THREE, run, 0.3, { offset: -(half + 0.3), y: 0.05 })));
+  spokes.forEach((points) => {
+    const keep = (x, z) => {
+      const r = Math.hypot(x, z);
+      return r > LAYOUT.roundabout + half + 1.2 && Math.abs(r - LAYOUT.ring) > half + 1.4 && r < LAYOUT.spokeEnd - 0.5;
+    };
+    splitRuns(points, keep, false).forEach((run) => {
+      kerbParts.push(ribbon(THREE, run, 0.65, { offset: half + 0.65, y: 0.05 }));
+      kerbParts.push(ribbon(THREE, run, 0.65, { offset: -(half + 0.65), y: 0.05 }));
+    });
+  });
+
+  // Centre-line dashes, kept out of the junctions.
+  const ringClear = (x, z) => !nearSpoke(x, z, half + 1.5);
+  [...dashes([...ring, ring[0]], 2.2, 2.2, ringClear), ...dashes([...roundabout, roundabout[0]], 1.4, 1.6, (x, z) => !nearSpoke(x, z, half + 1))]
+    .forEach((d) => paintParts.push(ribbon(THREE, d, 0.07, { y: 0.032 })));
+  spokes.forEach((points) => {
+    dashes(points, 2.2, 2.2, (x, z) => {
+      const r = Math.hypot(x, z);
+      return Math.abs(r - LAYOUT.ring) > half + 1 && r > LAYOUT.roundabout + half + 0.8;
+    }).forEach((d) => paintParts.push(ribbon(THREE, d, 0.07, { y: 0.034 })));
+  });
+  // Give-way lines where the avenues meet the roundabout.
+  angles.forEach((angle) => {
+    const r = LAYOUT.roundabout + half + 0.6;
+    const cx = Math.cos(angle) * r;
+    const cz = Math.sin(angle) * r;
+    const tx = -Math.sin(angle);
+    const tz = Math.cos(angle);
+    paintParts.push(ribbon(THREE, [[cx - tx * half, cz - tz * half], [cx + tx * half, cz + tz * half]], 0.12, { y: 0.036 }));
+  });
+
+  const toMesh = (parts, material, receive = true) => {
+    const geometry = merge(THREE, parts.map((geometry) => ({ geometry })));
+    geometry.deleteAttribute('color');
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.receiveShadow = receive;
+    scene.add(mesh);
+    return mesh;
+  };
+  toMesh(roadParts, asphalt);
+  toMesh(kerbParts, kerb);
+  toMesh(paintParts, paint, false);
+
+  // Painted chevrons on each avenue: they still give a short speed boost.
+  const boostPads = [];
+  const chevron = new THREE.MeshBasicMaterial({ color: 0xf1ede2, transparent: true, opacity: 0.85, side: THREE.DoubleSide });
+  spokes.forEach((points) => {
+    let best = points[0];
+    let bestIndex = 0;
+    points.forEach((p, i) => {
+      if (Math.abs(Math.hypot(p[0], p[1]) - 15.5) < Math.abs(Math.hypot(best[0], best[1]) - 15.5)) { best = p; bestIndex = i; }
+    });
+    const next = points[Math.min(points.length - 1, bestIndex + 1)];
+    const heading = Math.atan2(next[0] - best[0], next[1] - best[1]);
+    const group = new THREE.Group();
+    group.position.set(best[0], 0.038, best[1]);
+    group.rotation.y = heading;
+    for (const step of [-0.8, 0.4]) {
+      for (const side of [-1, 1]) {
+        const bar = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 1.3), chevron);
+        bar.rotation.x = -Math.PI / 2;
+        bar.rotation.z = side * 0.75;
+        bar.position.set(side * 0.42, 0, step);
+        group.add(bar);
+      }
+    }
+    scene.add(group);
+    boostPads.push({ position: new THREE.Vector3(best[0], 0, best[1]), cooldownUntil: 0, arrowMaterial: chevron });
+  });
+
+  // ---- Roundabout island ---------------------------------------------------
+  const islandRadius = LAYOUT.roundabout - half - 0.2;
+  const island = new THREE.Mesh(new THREE.CylinderGeometry(islandRadius, islandRadius + 0.15, 0.3, 48), m.grass);
+  island.position.y = 0.15;
+  island.receiveShadow = true;
+  scene.add(island);
+  const islandKerb = new THREE.Mesh(new THREE.TorusGeometry(islandRadius + 0.05, 0.16, 6, 64), kerb);
+  islandKerb.rotation.x = Math.PI / 2;
+  islandKerb.position.y = 0.2;
+  scene.add(islandKerb);
+  colliders.push({ type: 'circle', x: 0, z: 0, r: islandRadius + 0.2 });
+  // A small grove of aspens and a boulder on the island.
+  const barkMat = new THREE.MeshStandardMaterial({ color: 0xe7e1d2, roughness: 0.9 });
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0xd6a93c, roughness: 0.9, flatShading: true });
+  [[-1.4, -0.6, 1], [1.2, -1.1, 0.85], [0.2, 1.4, 1.15]].forEach(([x, z, k]) => {
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.1 * k, 0.15 * k, 3.2 * k, 6), barkMat);
+    trunk.position.set(x, 0.3 + 1.6 * k, z);
+    trunk.castShadow = true;
+    scene.add(trunk);
+    const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(1.2 * k, 0), leafMat);
+    crown.position.set(x, 0.3 + 3.6 * k, z);
+    crown.castShadow = true;
+    scene.add(crown);
+  });
+  const boulder = new THREE.Mesh(new THREE.DodecahedronGeometry(0.9, 0), new THREE.MeshStandardMaterial({ color: 0x9a9384, roughness: 0.95, flatShading: true }));
+  boulder.position.set(1.6, 0.55, 1.4);
+  boulder.scale.set(1.3, 0.8, 1);
+  boulder.castShadow = true;
+  scene.add(boulder);
+
+  // ---- Entrance sign beside the start -------------------------------------
+  const entrance = new THREE.Group();
+  // On the grass between the roundabout and the ring road, facing the start.
+  entrance.position.set(-7.6, 0, 15.6);
+  entrance.rotation.y = 0.3;
+  const wallMesh = new THREE.Mesh(new THREE.BoxGeometry(6.4, 1.3, 0.6), m.sandstoneDark);
+  wallMesh.position.y = 0.65;
+  wallMesh.castShadow = wallMesh.receiveShadow = true;
+  entrance.add(wallMesh);
+  const plaque = new THREE.Mesh(new THREE.PlaneGeometry(5.8, 1.09), new THREE.MeshStandardMaterial({ map: makeEntranceTexture(THREE), roughness: 0.9 }));
+  plaque.position.set(0, 0.68, 0.31);
+  entrance.add(plaque);
+  scene.add(entrance);
+  colliders.push({ type: 'box', x: entrance.position.x, z: entrance.position.z, hw: 3.3, hd: 0.4, rot: entrance.rotation.y });
+
+  // ---- Direction signs at each roundabout exit ----------------------------
+  const signPost = new THREE.MeshStandardMaterial({ color: 0x34383f, roughness: 0.6, metalness: 0.4 });
+  const signs = [];
+  angles.forEach((angle, index) => {
+    const r = LAYOUT.roundabout + half + 2.6;
+    const side = angle - 0.42;
+    const x = Math.cos(side) * r;
+    const z = Math.sin(side) * r;
+    const group = new THREE.Group();
+    group.position.set(x, 0, z);
+    // Face traffic arriving round the roundabout.
+    group.rotation.y = Math.atan2(-x, -z) + Math.PI / 2;
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 2.1, 8), signPost);
+    post.position.y = 1.05;
+    post.castShadow = true;
+    group.add(post);
+    // Two single-sided faces so the text reads correctly from both directions.
+    const signMaterial = new THREE.MeshBasicMaterial({ map: makeSignTexture(THREE, sections[index]) });
+    const signGeometry = new THREE.PlaneGeometry(2.8, 0.7);
+    const board = new THREE.Mesh(signGeometry, signMaterial);
+    board.position.set(0, 2.45, 0.02);
+    const back = new THREE.Mesh(signGeometry, signMaterial);
+    back.position.set(0, 2.45, -0.02);
+    back.rotation.y = Math.PI;
+    const plate = new THREE.Mesh(new THREE.BoxGeometry(2.86, 0.76, 0.03), signPost);
+    plate.position.y = 2.45;
+    group.add(plate, board, back);
+    scene.add(group);
+    signs.push(board);
+  });
+
+  // ---- Dry-stone boundary wall --------------------------------------------
+  const stoneGeometry = new THREE.BoxGeometry(2.3, 0.75, 0.7);
+  const stoneCount = 128;
+  const stones = new THREE.InstancedMesh(stoneGeometry, m.sandstoneDark, stoneCount);
+  const matrix = new THREE.Matrix4();
+  const q = new THREE.Quaternion();
+  const s = new THREE.Vector3();
+  const p = new THREE.Vector3();
+  const up = new THREE.Vector3(0, 1, 0);
+  for (let i = 0; i < stoneCount; i += 1) {
+    const a = (i / stoneCount) * Math.PI * 2;
+    p.set(Math.cos(a) * LAYOUT.wall, 0.33 + (i % 3) * 0.02, Math.sin(a) * LAYOUT.wall);
+    q.setFromAxisAngle(up, -a + Math.PI / 2 + (i % 2 ? 0.03 : -0.03));
+    s.set(1, 0.9 + (i % 4) * 0.06, 1);
+    stones.setMatrixAt(i, matrix.compose(p, q, s));
+  }
+  stones.castShadow = stones.receiveShadow = true;
+  scene.add(stones);
+
+  // ---- Trees and rocks (instanced) ----------------------------------------
+  const pine = merge(THREE, [
+    { geometry: new THREE.CylinderGeometry(0.16, 0.24, 1.6, 6).translate(0, 0.8, 0), color: 0x6a4c35 },
+    { geometry: new THREE.ConeGeometry(1.5, 2.6, 7).translate(0, 2.4, 0), color: 0x3e5a3c },
+    { geometry: new THREE.ConeGeometry(1.15, 2.2, 7).translate(0, 3.6, 0), color: 0x46653f },
+    { geometry: new THREE.ConeGeometry(0.75, 1.8, 7).translate(0, 4.7, 0), color: 0x4d6e44 },
+  ]);
+  const aspen = merge(THREE, [
+    { geometry: new THREE.CylinderGeometry(0.11, 0.16, 3.2, 6).translate(0, 1.6, 0), color: 0xe7e1d2 },
+    { geometry: new THREE.IcosahedronGeometry(1.25, 0).translate(0, 3.6, 0), color: 0xd6a93c },
+    { geometry: new THREE.IcosahedronGeometry(0.9, 0).translate(0.5, 4.5, 0.2), color: 0xe2b84a },
+  ]);
+  const rockGeometry = new THREE.DodecahedronGeometry(0.8, 0);
+  const foliage = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, flatShading: true });
+  const rockMat = new THREE.MeshStandardMaterial({ color: 0x9a9384, roughness: 0.95, flatShading: true });
+
+  let pines = null;
+  let aspens = null;
+  let rocks = null;
+  const lowCounts = { pine: 0, aspen: 0, rock: 0 };
+
+  /** Plant vegetation once the destinations are placed, keeping clear of roads and buildings. */
+  function plant(exclusions, { rng = mulberry(581) } = {}) {
+    const spokeSamples = spokes.flat();
+    const roadDistance = (x, z) => {
+      const r = Math.hypot(x, z);
+      let d = Math.min(Math.abs(r - LAYOUT.ring), Math.abs(r - LAYOUT.roundabout));
+      for (const [sx, sz] of spokeSamples) d = Math.min(d, Math.hypot(x - sx, z - sz));
+      return d;
+    };
+    const clear = (x, z, margin) => exclusions.every(([ex, ez, er]) => Math.hypot(x - ex, z - ez) > er + margin);
+
+    const pineList = [];
+    const aspenList = [];
+    const rockList = [];
+    // Inside the wall: a few small groves between the avenues (they collide).
+    let attempts = 0;
+    let groves = 0;
+    while (groves < 11 && attempts < 600) {
+      attempts += 1;
+      const a = rng() * Math.PI * 2;
+      const r = 13 + rng() * 31;
+      const x = Math.cos(a) * r;
+      const z = Math.sin(a) * r;
+      if (roadDistance(x, z) < 7 || !clear(x, z, 4)) continue;
+      groves += 1;
+      const size = 2 + Math.floor(rng() * 3);
+      for (let k = 0; k < size; k += 1) {
+        const gx = x + (rng() - 0.5) * 5;
+        const gz = z + (rng() - 0.5) * 5;
+        if (Math.hypot(gx, gz) > LAYOUT.wall - 2.5 || roadDistance(gx, gz) < LAYOUT.roadHalf + 2.6 || !clear(gx, gz, 1.5)) continue;
+        const kind = rng() < 0.55 ? aspenList : pineList;
+        const scale = 0.75 + rng() * 0.45;
+        kind.push([gx, 0, gz, scale, rng() * Math.PI * 2]);
+        colliders.push({ type: 'circle', x: gx, z: gz, r: 0.45 * scale + 0.2 });
+      }
+      if (rng() < 0.6) {
+        const rx = x + (rng() - 0.5) * 6;
+        const rz = z + (rng() - 0.5) * 6;
+        if (roadDistance(rx, rz) > LAYOUT.roadHalf + 2.4 && clear(rx, rz, 1)) {
+          const scale = 0.6 + rng() * 0.6;
+          rockList.push([rx, 0.1, rz, scale, rng() * 6]);
+          colliders.push({ type: 'circle', x: rx, z: rz, r: 0.75 * scale });
+        }
+      }
+    }
+    // Outside the wall: forest that thickens toward the foothills.
+    for (let i = 0; i < 900 && pineList.length + aspenList.length < 380; i += 1) {
+      const a = rng() * Math.PI * 2;
+      const r = LAYOUT.wall + 3 + Math.pow(rng(), 0.8) * 70;
+      const x = Math.cos(a) * r;
+      const z = Math.sin(a) * r;
+      if (rng() > 0.35 + smooth(50, 90, r) * 0.6) continue;
+      const kind = rng() < 0.72 ? pineList : aspenList;
+      kind.push([x, terrainHeight(x, z), z, 0.9 + rng() * 0.8, rng() * Math.PI * 2]);
+    }
+    for (let i = 0; i < 70; i += 1) {
+      const a = rng() * Math.PI * 2;
+      const r = LAYOUT.wall + 2 + rng() * 60;
+      const x = Math.cos(a) * r;
+      const z = Math.sin(a) * r;
+      rockList.push([x, terrainHeight(x, z) + 0.1, z, 0.6 + rng() * 1.4, rng() * 6]);
+    }
+
+    const instanced = (geometry, material, list, tilt = 0) => {
+      const mesh = new THREE.InstancedMesh(geometry, material, list.length);
+      list.forEach(([x, y, z, scale, rot], i) => {
+        p.set(x, y, z);
+        q.setFromEuler(new THREE.Euler(tilt * Math.sin(rot), rot, tilt * Math.cos(rot)));
+        s.setScalar(scale);
+        mesh.setMatrixAt(i, matrix.compose(p, q, s));
+      });
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      scene.add(mesh);
+      return mesh;
+    };
+    // Order: trees inside the wall first so "low" quality can drop the distant ones.
+    const byDistance = (list) => list.sort((u, v) => Math.hypot(u[0], u[2]) - Math.hypot(v[0], v[2]));
+    pines = instanced(pine, foliage, byDistance(pineList));
+    aspens = instanced(aspen, foliage, byDistance(aspenList));
+    rocks = instanced(rockGeometry, rockMat, byDistance(rockList), 0.3);
+    lowCounts.pine = Math.ceil(pineList.length * 0.45);
+    lowCounts.aspen = Math.ceil(aspenList.length * 0.45);
+    lowCounts.rock = Math.ceil(rockList.length * 0.5);
+  }
+
+  function setQuality(level) {
+    const low = level === 'low';
+    if (pines) pines.count = low ? lowCounts.pine : pines.instanceMatrix.count;
+    if (aspens) aspens.count = low ? lowCounts.aspen : aspens.instanceMatrix.count;
+    if (rocks) rocks.count = low ? lowCounts.rock : rocks.instanceMatrix.count;
+    [pines, aspens, rocks, stones].forEach((mesh) => { if (mesh) mesh.castShadow = !low; });
+  }
+
+  // Waypoints for the autopilot: around the ring road or the roundabout.
+  function ringRoute(fromAngle, toAngle, radius = LAYOUT.ring) {
+    let diff = Math.atan2(Math.sin(toAngle - fromAngle), Math.cos(toAngle - fromAngle));
+    const steps = Math.max(1, Math.ceil(Math.abs(diff) / 0.35));
+    const route = [];
+    for (let i = 1; i <= steps; i += 1) {
+      const a = fromAngle + (diff * i) / steps;
+      route.push({ x: Math.cos(a) * radius, z: Math.sin(a) * radius });
+    }
+    return route;
+  }
+
+  return { colliders, boostPads, plant, setQuality, ringRoute, signs, angles, spokes };
+}
+
+/** Small deterministic random generator so the world is the same on every visit. */
+export function mulberry(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}

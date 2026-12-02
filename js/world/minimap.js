@@ -1,3 +1,5 @@
+import { LAYOUT } from './environment.js';
+
 export function createMiniMap(canvas, markerContainer, gates, player, worldRadius) {
   const context = canvas.getContext('2d');
 
@@ -18,18 +20,26 @@ export function createMiniMap(canvas, markerContainer, gates, player, worldRadiu
     const center = size / 2;
     const radius = size * 0.43;
     const scale = (radius - 12) / worldRadius;
-    context.strokeStyle = 'rgba(168, 184, 216, .22)';
+    context.strokeStyle = 'rgba(244, 241, 234, .16)';
     context.lineWidth = 1;
     context.beginPath();
     context.arc(center, center, radius, 0, Math.PI * 2);
     context.stroke();
+    // Roads: roundabout, ring road and the six avenues.
+    context.strokeStyle = 'rgba(244, 241, 234, .38)';
+    context.lineWidth = Math.max(1.5, size * 0.022);
+    for (const r of [LAYOUT.roundabout, LAYOUT.ring]) {
+      context.beginPath();
+      context.arc(center, center, r * scale, 0, Math.PI * 2);
+      context.stroke();
+    }
 
     gates.forEach((gate, index) => {
       const x = center + gate.pos.x * scale;
       const y = center + gate.pos.z * scale;
-      context.strokeStyle = gate.color ? `#${gate.color.getHexString()}33` : 'rgba(130, 163, 255, .2)';
+      context.strokeStyle = 'rgba(244, 241, 234, .38)';
       context.beginPath();
-      context.moveTo(center, center);
+      context.moveTo(center + Math.cos(gate.angle) * LAYOUT.roundabout * scale, center + Math.sin(gate.angle) * LAYOUT.roundabout * scale);
       context.lineTo(x, y);
       context.stroke();
       context.beginPath();
@@ -59,9 +69,7 @@ export function createMiniMap(canvas, markerContainer, gates, player, worldRadiu
     context.save();
     context.translate(carX, carY);
     context.rotate(-player.car.rotation.y);
-    context.fillStyle = '#f0f4ff';
-    context.shadowColor = '#e07a55';
-    context.shadowBlur = 7;
+    context.fillStyle = '#ffffff';
     context.beginPath();
     context.moveTo(0, -6);
     context.lineTo(4.2, 4);

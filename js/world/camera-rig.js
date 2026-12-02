@@ -11,12 +11,12 @@ function angleDelta(from, to) {
  * corners, and eases toward a destination when the car gets near one.
  */
 export function createCameraRig(THREE, camera, {
-  behind = 11.5,
-  height = 4.6,
-  lookAhead = 7,
-  lookHeight = 1.3,
-  baseFov = 58,
-  maxRadius = 47,
+  behind = 10.5,
+  height = 4.3,
+  lookAhead = 6,
+  lookHeight = 1.4,
+  baseFov = 55,
+  maxRadius = 54,
   destinationFocusRange = 30,
   destinationFocusStrength = 0.42,
 } = {}) {
@@ -31,9 +31,8 @@ export function createCameraRig(THREE, camera, {
   let kickAmount = 0;
 
   /** A short shake that decays on its own, e.g. when a boost fires. */
-  function kick(strength = 1) {
-    kickAmount = Math.max(kickAmount, strength);
-  }
+  // Kept for compatibility; the camera no longer shakes.
+  function kick() {}
 
   function reset(car, heading = car.rotation.y) {
     cameraHeading = heading;
@@ -59,7 +58,10 @@ export function createCameraRig(THREE, camera, {
       const toX = destination.x - car.position.x;
       const toZ = destination.z - car.position.z;
       const destinationHeading = Math.atan2(-toX, -toZ);
-      targetHeading += angleDelta(heading, destinationHeading) * proximity * proximity * destinationFocusStrength;
+      const offset = angleDelta(heading, destinationHeading);
+      // Only frame destinations ahead of the car; never swing round to one behind it.
+      if (Math.abs(offset) > Math.PI / 2.4) proximity = 0;
+      targetHeading += offset * proximity * proximity * destinationFocusStrength;
     }
 
     if (!hasFocus) cameraHeading = heading;
@@ -72,8 +74,8 @@ export function createCameraRig(THREE, camera, {
 
     // Pull back and rise a little with speed, and again near a destination so
     // the whole landmark fits in view.
-    const targetDistance = behind + speedNorm * 3.2 + (boosting ? 1.8 : 0) + proximity * 3.5;
-    const targetLift = height + speedNorm * 0.9 + proximity * 2.4;
+    const targetDistance = behind + speedNorm * 2 + proximity * 3.5;
+    const targetLift = height + speedNorm * 0.6 + proximity * 2.4;
     distance = damp(distance, targetDistance, 3.2, delta || 0.016);
     lift = damp(lift, targetLift, 3.2, delta || 0.016);
 
@@ -82,7 +84,7 @@ export function createCameraRig(THREE, camera, {
     const rightX = Math.cos(cameraHeading);
     const rightZ = -Math.sin(cameraHeading);
     // Swing the camera sideways opposite the slide so drifts feel dramatic.
-    const sway = clamp(slip * 0.22, -2.2, 2.2) - steer * speedNorm * 0.6;
+    const sway = clamp(slip * 0.15, -1.4, 1.4) - steer * speedNorm * 0.35;
 
     let camX = car.position.x - forwardX * distance - rightX * sway;
     let camZ = car.position.z - forwardZ * distance - rightZ * sway;
@@ -92,10 +94,7 @@ export function createCameraRig(THREE, camera, {
       camX *= maxRadius / radial;
       camZ *= maxRadius / radial;
     }
-    kickAmount *= Math.exp(-4.5 * (delta || 0.016));
-    const kickSide = Math.sin(now * 0.061) * kickAmount * 0.28;
-    const shake = (boosting ? Math.sin(now * 0.09) * 0.05 : 0) + Math.sin(now * 0.083 + 1) * kickAmount * 0.2;
-    camera.position.set(camX + rightX * kickSide, car.position.y + lift + shake, camZ + rightZ * kickSide);
+    camera.position.set(camX, car.position.y + lift, camZ);
 
     lookTarget.set(
       car.position.x + forwardX * (lookAhead + speedNorm * 4),
@@ -110,10 +109,8 @@ export function createCameraRig(THREE, camera, {
     }
     camera.lookAt(cameraFocus);
 
-    roll = damp(roll, -steer * speedNorm * 0.045 - clamp(slip, -4, 4) * 0.004, 4, delta || 0.016);
-    camera.rotateZ(roll);
-
-    const targetFov = baseFov + speedNorm * 9 + (boosting ? 9 : 0);
+    // No camera roll: a level horizon is far more comfortable.
+    const targetFov = baseFov + speedNorm * 4;
     fov = damp(fov, targetFov, 4, delta || 0.016);
     if (Math.abs(camera.fov - fov) > 0.01) {
       camera.fov = fov;
