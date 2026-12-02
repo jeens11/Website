@@ -628,3 +628,120 @@ figcaption b { color: var(--mark); font-weight: 500; }
   .current-page span { display: none; }
   .view-toolbar { flex: 1; justify-content: flex-end; }
 }
+
+/* ==========================================================================
+   Reading theme v2: calmer contrast, larger text, one typeface.
+   Near-white paper, near-black text, one deep-blue accent, no text under 14px.
+   ========================================================================== */
+.classic-site, .content-view {
+  --paper: #fbfbf9; --paper-deep: #f1f1ec;
+  --ink: #161616; --ink-2: #363636; --ink-3: #575757;
+  --rule: #e2e2dc; --rule-ink: #161616;
+  --mark: #1e40af;
+  --serif: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --t-micro: .875rem; --t-small: 1rem; --t-body: 1.125rem; --t-lead: 1.25rem;
+  --t-h2: clamp(2rem, 1.5rem + 1.8vw, 2.75rem); --t-h3: 1.625rem;
+  background: var(--paper);
+  line-height: 1.65;
+}
+.classic-site ::selection, .content-view ::selection { background: #dbe4ff; color: var(--ink); }
+
+/* Headings carry weight instead of size. */
+:is(.classic-site, .content-view) :is(.section-heading h2, .subheading .sh-text, .case-study h3, .story-copy h4, .growth > h3, .reflection-block h3, .project-card h4, .learn-head h4, .principle-grid h4, .approach-steps h4, .timeline-row h3, .education-card h3, .portfolio-intro h1, .portfolio-toc a b, .latest-project-bottom h2, .case-process > summary, .tool-col b, .ts-copy h4, .ref-group h4, .contrib-list b) {
+  font-weight: 600; letter-spacing: -.01em;
+}
+.section-heading h2, .portfolio-intro h1, .case-study h3 { letter-spacing: -.02em; }
+.portfolio-intro h1 { font-size: clamp(2.25rem, 1.6rem + 2.4vw, 3.5rem); line-height: 1.08; }
+.case-study h3 { font-size: clamp(2rem, 1.6rem + 1.4vw, 2.75rem); }
+
+/* Labels: small, semibold, sentence case. */
+:is(.section-heading .eyebrow, .story-copy > span, .lens b, .glance dt, .contrib-block > h4, .case-takeaway b, .growth > .tag, .reflection-block > .tag, .subheading .sh-num, .learn-head .tag, .principle-grid article > span, .approach-steps span, .ts-copy time, .portfolio-toc a span, .project-jump a span) { font-weight: 600; letter-spacing: 0; }
+.subheading .sh-num { font-size: var(--t-small); }
+
+/* Plain style for passages that were italic display type. */
+.case-subtitle, .philosophy, .case-takeaway, .ref-note, .growth > p:not(.tag), .lead, .portfolio-summary, .contact-intro { font-style: normal; font-family: var(--sans); }
+.case-subtitle { color: var(--ink-2); font-size: 1.25rem; }
+.philosophy { font-size: clamp(1.375rem, 1.1rem + .9vw, 1.75rem); font-weight: 500; line-height: 1.4; }
+.case-takeaway { font-size: 1.25rem; font-weight: 500; line-height: 1.5; }
+.lead, .portfolio-summary { line-height: 1.6; }
+.growth > p:not(.tag) { font-size: var(--t-body); }
+.contact-email { font-weight: 500; }
+.education-stats strong { font-weight: 600 !important; }
+.metric { font-weight: 600; font-size: 1.0625rem; }
+figcaption { font-size: .9375rem; }
+.lens { font-size: 1rem !important; }
+.applied dd, .changed, .finding-list li, .contrib-list span, .practised, .tool-col li span, .seen-in, .approach-steps p { font-size: 1rem !important; }
+
+/* Methods table: say it in words. */
+.method-matrix i { display: inline; width: auto; overflow: visible; color: var(--ink); font-size: .9375rem; font-style: normal; font-weight: 600; }
+.method-matrix i::after { content: none !important; }
+.method-matrix i.no { color: var(--ink-3); font-weight: 400; }
+.method-matrix :is(td, th):nth-child(n + 3) { width: 96px; }
+
+/* Before and after pairs. */
+.before-after { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3) var(--s4); align-items: start; }
+.before-after + .before-after { margin-top: var(--s6); }
+.before-after figure { margin: 0; }
+.before-after > figcaption { grid-column: 1 / -1; margin-top: 0; }
+.ba-label { display: block; margin-bottom: var(--s2); color: var(--ink-3); font-size: var(--t-micro); font-weight: 600; }
+.before-after figure + figure .ba-label { color: var(--mark); }
+
+/* Diagram drawn from the project code. */
+.diagram { margin: 0 0 var(--s6); }
+.diagram svg { display: block; width: 100%; height: auto; }
+.dg-node rect { fill: #fff; stroke: var(--ink); stroke-width: 1.5; }
+.dg-node--key rect { stroke: var(--mark); stroke-width: 2.5; }
+.dg-node text { fill: var(--ink); font: 600 15px var(--sans); text-anchor: middle; }
+.dg-edge path { fill: none; stroke: var(--ink-3); stroke-width: 1.4; }
+.dg-head { fill: var(--ink-3); }
+.dg-label text { fill: var(--ink-3); font: 400 12px var(--sans); text-anchor: middle; }
+
+/* Final reflection. */
+.reflection-block { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; padding-top: var(--s4); border-top: 2px solid var(--rule-ink); margin-bottom: var(--s8); scroll-margin-top: 120px; }
+.reflection-block > .tag { grid-column: 1 / span 3; color: var(--mark); }
+.reflection-block > h3 { grid-column: 4 / -1; font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.25rem); line-height: 1.15; }
+.reflection-block .reflection-body { grid-column: 4 / span 8; margin-top: var(--s4); }
+.reflection-body p { margin-bottom: var(--s4) !important; color: var(--ink-2); line-height: 1.7; }
+
+/* Portfolio timeline. */
+.timeline-steps { grid-column: 1 / -1; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule-ink); }
+.timeline-steps > li { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); row-gap: var(--s4); padding: var(--s6) 0; border-bottom: 1px solid var(--rule); }
+.ts-copy { grid-column: 1 / span 5; }
+.timeline-steps > li > figure, .ts-pair { grid-column: 7 / -1; margin: 0; }
+.timeline-steps > li:not(:has(figure)) .ts-copy { grid-column: 1 / span 8; }
+.ts-copy time { display: block; margin-bottom: var(--s2); color: var(--mark); font-size: var(--t-micro); }
+.ts-copy h4 { margin-bottom: var(--s2) !important; font-size: 1.25rem; }
+.ts-copy p { color: var(--ink-2); line-height: 1.65; }
+.ts-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); }
+.ts-pair figure { margin: 0; }
+.glance--wide { margin-top: 0; margin-bottom: var(--s6); }
+.glance dd a, .reflection-body a { text-decoration: underline; text-decoration-color: var(--mark); }
+.feedback-table { min-width: 640px; }
+.feedback-table td:nth-child(3) { color: var(--ink); }
+.plain-list { grid-column: 4 / -1; margin: 0 0 var(--s7); padding-left: 1.1em; color: var(--ink-2); line-height: 1.65; }
+.plain-list li { margin-bottom: var(--s2); }
+
+/* References in two groups. */
+.ref-groups { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s6) var(--gap); }
+.ref-group h4 { font-size: 1.125rem; }
+.ref-intro { margin: var(--s1) 0 var(--s3) !important; color: var(--ink-3); font-size: .9375rem; }
+.ref-groups .ref-list { padding-left: 1.5em; font-size: .9375rem; }
+.ref-link { color: var(--mark); overflow-wrap: anywhere; }
+
+/* Direct links to the three projects. */
+.portfolio-projects { margin-top: var(--s5) !important; color: var(--ink-3); font-size: var(--t-small); }
+.portfolio-projects a { margin-left: var(--s2); color: var(--ink); font-weight: 500; text-decoration: underline; text-decoration-color: var(--mark); }
+
+@media (max-width: 860px) {
+  .reflection-block > .tag, .reflection-block > h3, .reflection-block .reflection-body, .plain-list { grid-column: 1 / -1; }
+  .reflection-block > h3 { margin-top: var(--s3); }
+  .ts-copy, .timeline-steps > li > figure, .ts-pair, .timeline-steps > li:not(:has(figure)) .ts-copy { grid-column: 1 / -1; }
+  .ref-groups { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .classic-site, .content-view { --t-body: 1.0625rem; --t-lead: 1.1875rem; }
+  .before-after, .ts-pair { grid-template-columns: 1fr; }
+}
+.story-media > .story-media--pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); align-items: start; }
+@media (max-width: 600px) { .story-media > .story-media--pair { grid-template-columns: 1fr; } }

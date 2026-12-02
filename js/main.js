@@ -119,6 +119,13 @@ if (document.body.classList.contains('portfolio-mode') || !supportsWebGL()) {
     dismissIntro();
     navigation.openClassic('home');
   });
+  intro.querySelectorAll('[data-direct]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      dismissIntro();
+      navigation.openClassic(link.dataset.direct);
+    });
+  });
   document.getElementById('chooseWorld').addEventListener('click', () => {
     navigation.closeClassic();
   });

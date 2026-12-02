@@ -8,13 +8,13 @@ const BOARDS = [
   { id: 'toast-conductor', gate: 'projects', anchor: 'toast-conductor', kind: 'case study', title: 'Toast Conductor', subtitle: 'Project 03 · Group Project 3', image: 'assets/toast-conductor/cover-clink.webp', side: 0, radial: 46 },
   {
     id: 'skills-course', gate: 'skills', kind: 'course concepts', title: 'What I learned', subtitle: '02 · Skills', side: -1,
-    heading: '10 CPSC 581 concepts, used in 3 projects',
+    heading: '9 CPSC 581 concepts, used in 3 projects',
     lines: ['Sketching · Buxton', 'Prototyping · Houde & Hill', 'Ideation & fixation · 10+10', 'Proxemics & F-formations', 'Storyboarding · Truong et al.', 'Physical computing · sensors', 'Critique · I like / I wish / what if'],
   },
   {
     id: 'skills-beyond', gate: 'skills', anchor: 'beyond', kind: 'beyond lecture', title: 'Beyond the course', subtitle: '02 · Skills', side: 1,
     heading: 'Reading I looked up myself',
-    lines: ['Feedforward · Djajadiningrat et al.', 'Calm technology · Weiser & Brown', 'Human-food interaction · CHI 2019', 'Midas touch · Jacob', 'Reflective practice · Schön'],
+    lines: ['Heuristics · Nielsen', 'Feedforward · Djajadiningrat et al.', 'Calm technology · Weiser & Brown', 'Human-food interaction · CHI 2019', 'Midas touch · Jacob', 'Reflective practice · Schön'],
   },
   {
     id: 'philosophy-values', gate: 'philosophy', anchor: 'values', kind: 'design values', title: 'Design for discovery', subtitle: '03 · Philosophy', side: -1,

@@ -60,6 +60,8 @@ body.is-boosting #boostEffect { opacity: .4; }
 .intro-choice--primary:hover, .intro-choice--primary:focus-visible { background: #fff; }
 .intro-choice:focus-visible { outline: 2px solid var(--night-mark); outline-offset: 3px; }
 .intro-note { margin: var(--s4) 0 0; color: var(--night-muted); font-size: var(--t-small); }
+.intro-direct { margin: var(--s2) 0 0; color: var(--night-muted); font-size: var(--t-small); }
+.intro-direct a { margin-left: var(--s3); color: var(--night-ink); text-decoration: underline; text-decoration-color: var(--night-mark); text-underline-offset: 4px; }
 .intro-loading { display: none; margin-top: var(--s6); }
 .intro-bar { width: min(280px, 60vw); height: 1px; overflow: hidden; background: var(--night-rule); }
 .intro-bar i { display: block; height: 100%; transform: scaleX(0); transform-origin: left; background: var(--night-ink); }

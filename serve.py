@@ -64,4 +64,6 @@ if __name__ == "__main__":
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8000
     os.chdir(os.path.dirname(os.path.abspath(__file__)))
     print(f"Serving on http://localhost:{port}  (Ctrl+C to stop)")
+    # The page requests many files at once; the default queue of 5 drops some.
+    ThreadingHTTPServer.request_queue_size = 64
     ThreadingHTTPServer(("", port), RangeHandler).serve_forever()
