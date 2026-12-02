@@ -39,6 +39,10 @@ body.is-boosting #boostEffect { opacity: .4; }
   background: var(--night);
   transition: opacity .4s ease, visibility .4s ease;
 }
+.intro-inner { position: relative; z-index: 1; }
+.intro-rockies { position: fixed; left: 0; right: 0; bottom: 0; height: clamp(90px, 16vh, 160px); pointer-events: none; opacity: .9; }
+.intro-rockies svg { display: block; width: 100%; height: 100%; }
+@media (max-height: 760px), (max-width: 640px) { .intro-rockies { display: none; } }
 .intro.done { opacity: 0; visibility: hidden; pointer-events: none; }
 .intro-inner { width: min(760px, 100%); }
 .intro-kicker { margin: 0 0 var(--s3); color: var(--night-muted); font: 400 var(--t-micro) var(--mono); letter-spacing: .02em; }

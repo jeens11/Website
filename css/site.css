@@ -106,7 +106,12 @@
 .portfolio-quick a { text-decoration: underline; text-decoration-color: var(--rule); }
 .portfolio-quick a:hover { text-decoration-color: var(--mark); }
 
-.latest-project { grid-column: 9 / -1; align-self: end; display: block; color: inherit; text-decoration: none; }
+.hero-alberta { grid-column: 9 / -1; grid-row: 1; align-self: start; margin: var(--s2) 0 0; }
+.hero-alberta svg { display: block; width: 100%; height: auto; }
+.hero-alberta figcaption { padding-top: var(--s2); color: var(--ink-3); font-size: var(--t-micro); }
+.hero-alberta .ha-sky { fill: #e7eef5; }
+.hero-alberta .ha-reflect { fill: #f6f7f9; opacity: .35; }
+.latest-project { grid-row: 1; grid-column: 9 / -1; align-self: end; display: block; color: inherit; text-decoration: none; }
 .latest-project > img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; filter: saturate(.85); }
 .latest-project-top { padding-bottom: var(--s3); color: var(--ink-3); font: 400 var(--t-micro) var(--mono); }
 .latest-project-bottom { padding-top: var(--s3); border-top: 1px solid var(--rule-ink); margin-top: var(--s3); }
@@ -134,14 +139,14 @@
 /* ---------- Alberta landscape band above the footer ---------- */
 .alberta-band { margin-top: var(--s7); margin-bottom: 0; }
 .alberta-band svg { display: block; width: 100%; height: clamp(120px, 18vw, 220px); }
-.alberta-band .ab-far { fill: #c3cedb; }
-.alberta-band .ab-mid { fill: #8e9cb0; }
-.alberta-band .ab-snow { fill: #f6f7f9; }
-.alberta-band .ab-forest { fill: #3e5a3c; }
-.alberta-band .ab-shore { fill: #b9a77a; }
-.alberta-band .ab-lake { fill: #2aaebd; }
-.alberta-band .ab-glint { stroke: #a6e1df; stroke-width: 2; stroke-linecap: round; opacity: .8; }
-.alberta-band .ab-canoe { fill: #b8382e; }
+:is(.alberta-band, .hero-alberta, .intro-rockies) .ab-far { fill: #c3cedb; }
+:is(.alberta-band, .hero-alberta, .intro-rockies) .ab-mid { fill: #8e9cb0; }
+:is(.alberta-band, .hero-alberta, .intro-rockies) .ab-snow { fill: #f6f7f9; }
+:is(.alberta-band, .hero-alberta, .intro-rockies) .ab-forest { fill: #3e5a3c; }
+:is(.alberta-band, .hero-alberta, .intro-rockies) .ab-shore { fill: #b9a77a; }
+:is(.alberta-band, .hero-alberta, .intro-rockies) .ab-lake { fill: #2aaebd; }
+:is(.alberta-band, .hero-alberta, .intro-rockies) .ab-glint { stroke: #a6e1df; stroke-width: 2; stroke-linecap: round; opacity: .8; }
+:is(.alberta-band, .hero-alberta, .intro-rockies) .ab-canoe { fill: #b8382e; }
 .alberta-band figcaption { padding: var(--s2) 0 var(--s4); color: var(--ink-3); font-size: var(--t-small); }
 
 /* ---------- Overlay chrome (sections opened from the 3D world) ---------- */
@@ -534,7 +539,8 @@ figcaption b { color: var(--mark); font-weight: 500; }
 @media (max-width: 1080px) {
   .classic-site, .content-view { --gap: var(--s5); }
   .portfolio-intro { grid-column: 1 / -1; }
-  .latest-project { grid-column: 1 / span 8; margin-top: var(--s7); }
+  .hero-alberta { display: none; }
+  .latest-project { grid-row: auto; grid-column: 1 / span 8; margin-top: var(--s7); }
   .case-head > div { grid-column: 1 / -1; max-width: 40em; }
   .case-head > .case-media { grid-column: 1 / -1; }
   .story-copy { grid-column: 1 / span 6; }
