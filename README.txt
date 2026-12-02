@@ -97,9 +97,11 @@ js/world/player.js         Car model and Three.js visual synchronization
 js/world/destinations.js   Portfolio landmarks, landing pads, labels, and boost pads
 js/world/billboards.js     Exhibition panels and the three project buildings
 js/world/architecture.js   Building designs and shared materials
-js/world/environment.js    Terrain, mountains, roads, signs, wall, trees and rocks
+js/world/environment.js    Terrain, roads, signs, wall, trees, rocks, lake and dock
+js/world/alberta.js        The Rockies (noise terrain), reflective glacial lake, lodge, elk, red chairs
 js/world/autopilot.js      Auto-drive to a map/signpost destination
-js/world/sky.js            Slow dusk-to-midnight sky, fog and light cycle
+js/world/sky.js            Fixed golden-hour sky gradient and haze colour
+assets/alberta/            Illustrated Rockies panorama and lake valley (generated SVG)
 js/world/tips.js           One-time contextual driving tips
 js/world/minimap.js        Map drawing and current-car marker
 js/audio.js                Synthesized engine, drift, boost, UI sounds and music

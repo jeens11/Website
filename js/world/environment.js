@@ -5,6 +5,7 @@
 // wall a glacier-fed turquoise lake sits under a jagged valley of peaks, with a
 // canoe dock and a rockpile on its near shore (a nod to Moraine Lake and Lake Louise).
 import { materials } from './architecture.js';
+import { mountainHeight, terrainColour, initPalette, createLakeWater, buildLodge, elkGeometry, redChairGeometry } from './alberta.js';
 
 export const LAYOUT = {
   roundabout: 8.6,      // centre-line radius of the roundabout
@@ -40,14 +41,15 @@ export function terrainHeight(x, z) {
   const r = Math.hypot(x, z);
   if (r < 50) return 0;
   const west = Math.max(0, -x / r);
-  const hills = smooth(50, 115, r) * (2.6 + noise(x, z) * 2.2 + west * 5) + Math.max(0, r - 120) * 0.06 * (1 + west);
+  const hills = smooth(50, 115, r) * (2.6 + noise(x, z) * 2.2 + west * 5) + Math.max(0, r - 120) * 0.03;
   // The land falls gently to the lake (so you can see it over the wall), the basin
   // drops below the water line, and the far shore climbs steeply toward the peaks.
   const d = lakeDistance(x, z);
   const nearSide = x > LAKE.x ? 1 : 0;
   const approach = smooth(1, nearSide ? 1.9 : 1.35, d);
   const basin = (1 - smooth(0.55, 1.02, d)) * -2.2 + smooth(0.92, 1.04, d) * 0.15;
-  return d < 1.02 ? Math.min(basin, LAKE.level - 0.15 + smooth(0.9, 1.02, d) * 0.5) : hills * approach + 0.15 * (1 - approach);
+  if (d < 1.02) return Math.min(basin, LAKE.level - 0.15 + smooth(0.9, 1.02, d) * 0.5);
+  return hills * approach + 0.15 * (1 - approach) + mountainHeight(x, z, smooth(1.05, 1.7, d));
 }
 
 /** Polyline points (x, z) for the avenue from the roundabout to a destination. */
@@ -209,97 +211,102 @@ export function createEnvironment(THREE, scene, { sections, anisotropy = 1 }) {
   ground.receiveShadow = true;
   scene.add(ground);
 
-  const terrainGeometry = new THREE.RingGeometry(LAYOUT.wall + 1.5, 330, 120, 48);
-  terrainGeometry.rotateX(-Math.PI / 2);
+  // A polar grid, dense near the town and coarser toward the horizon, that rises
+  // from foothills into the Rockies (see alberta.js for the mountains themselves).
+  initPalette(THREE);
+  const RINGS = 150;
+  const SPOKES = 320;
+  const INNER = LAYOUT.wall + 1.5;
+  const OUTER = 520;
+  const tPositions = [];
+  const tIndex = [];
+  for (let i = 0; i <= RINGS; i += 1) {
+    const r = INNER + (OUTER - INNER) * Math.pow(i / RINGS, 1.55);
+    for (let j = 0; j <= SPOKES; j += 1) {
+      const a = (j / SPOKES) * Math.PI * 2;
+      const x = Math.cos(a) * r;
+      const z = Math.sin(a) * r;
+      tPositions.push(x, terrainHeight(x, z), z);
+    }
+  }
+  for (let i = 0; i < RINGS; i += 1) {
+    for (let j = 0; j < SPOKES; j += 1) {
+      const v = i * (SPOKES + 1) + j;
+      const w = v + SPOKES + 1;
+      tIndex.push(v, v + 1, w, v + 1, w + 1, w);
+    }
+  }
+  const terrainGeometry = new THREE.BufferGeometry();
+  terrainGeometry.setAttribute('position', new THREE.Float32BufferAttribute(tPositions, 3));
+  terrainGeometry.setIndex(tIndex);
+  terrainGeometry.computeVertexNormals();
   const tp = terrainGeometry.attributes.position;
+  const tn = terrainGeometry.attributes.normal;
   const tc = [];
   const grass = new THREE.Color(0x8c9a5c);
   const dry = new THREE.Color(0xb7a36f);
   const rock = new THREE.Color(0x8a8576);
+  const gravel = new THREE.Color(0x9a968c);
+  const lowland = new THREE.Color();
   const shade = new THREE.Color();
   for (let i = 0; i < tp.count; i += 1) {
     const x = tp.getX(i);
     const z = tp.getZ(i);
-    const h = terrainHeight(x, z);
-    tp.setY(i, h);
-    shade.copy(grass).lerp(dry, smooth(55, 140, Math.hypot(x, z)) * (0.6 + 0.4 * noise(z, x))).lerp(rock, smooth(10, 22, h) * 0.6);
+    const h = tp.getY(i);
+    const r = Math.hypot(x, z);
+    lowland.copy(grass).lerp(dry, smooth(55, 140, r) * (0.6 + 0.4 * noise(z, x))).lerp(rock, smooth(10, 22, h) * 0.4);
+    const d = lakeDistance(x, z);
+    if (d < 1.14) lowland.lerp(gravel, 1 - smooth(1.02, 1.14, d));
+    const mountain = mountainHeight(x, z, smooth(1.05, 1.7, d));
+    terrainColour(THREE, shade, { x, z, h, mountain, ny: tn.getY(i), lowland });
     tc.push(shade.r, shade.g, shade.b);
   }
   terrainGeometry.setAttribute('color', new THREE.Float32BufferAttribute(tc, 3));
-  terrainGeometry.computeVertexNormals();
-  const terrain = new THREE.Mesh(terrainGeometry, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true }));
+  const terrain = new THREE.Mesh(terrainGeometry, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.97 }));
   terrain.receiveShadow = true;
   scene.add(terrain);
 
-  // ---- The Rockies on the western horizon ---------------------------------
-  // Distant ranges read cool and blue-grey (atmospheric perspective), so they skip the warm haze.
-  const rockMaterial = new THREE.MeshStandardMaterial({ color: 0xa9b5c8, emissive: 0x7b8aa3, emissiveIntensity: 0.55, roughness: 0.95, flatShading: true, fog: false });
-  const snowMaterial = new THREE.MeshStandardMaterial({ color: 0xf2f4f7, emissive: 0xc8d0dc, emissiveIntensity: 0.55, roughness: 0.8, flatShading: true, fog: false });
-  const peaks = [
-    [158, 250, 95, 62], [170, 270, 120, 75], [183, 255, 105, 70], [196, 285, 135, 82], [209, 262, 92, 64],
-    [222, 290, 115, 70], [236, 268, 88, 58], [146, 300, 80, 66], [250, 300, 70, 60], [132, 285, 60, 58],
+  // ---- The glacial lake ---------------------------------------------------
+  // Rock flour from the glaciers turns these lakes that milky turquoise; the
+  // water mirrors the peaks behind it.
+  const lakeWater = createLakeWater(THREE, LAKE);
+  scene.add(lakeWater.mesh);
+
+  // A timber lodge at the north end of the lake, facing the water.
+  const lodge = buildLodge(THREE);
+  const lodgeX = LAKE.x + 6;
+  const lodgeZ = LAKE.z - LAKE.rz - 9;
+  lodge.position.set(lodgeX, terrainHeight(lodgeX, lodgeZ) - 0.4, lodgeZ);
+  lodge.rotation.y = Math.atan2(LAKE.x - lodgeX, LAKE.z - lodgeZ);
+  scene.add(lodge);
+
+  // Elk grazing in the meadow between the wall and the lake.
+  const elkMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 });
+  const elkHerd = [
+    [-58, -16, 0.4, { bull: true }], [-62, -10, 2.2, { grazing: true }], [-55, -6, -0.6, { grazing: true }],
+    [-64, -21, 1.1, {}], [-60, -27, 2.8, { grazing: true }],
   ];
-  peaks.forEach(([deg, r, h, base], index) => {
-    const a = (deg * Math.PI) / 180;
-    const x = Math.cos(a) * r * 1.3;
-    const z = Math.sin(a) * r * 1.3;
-    const mountain = new THREE.Mesh(new THREE.ConeGeometry(base, h, 5 + (index % 3), 1), rockMaterial);
-    mountain.position.set(x, h / 2 - 6, z);
-    mountain.rotation.y = index * 1.7;
-    mountain.scale.set(1.25, 1, 0.8);
-    scene.add(mountain);
-    const capH = h * 0.32;
-    const cap = new THREE.Mesh(new THREE.ConeGeometry(base * 0.32, capH, 5 + (index % 3), 1), snowMaterial);
-    cap.position.set(x, h - 6 - capH / 2 + 0.6, z);
-    cap.rotation.y = mountain.rotation.y;
-    cap.scale.copy(mountain.scale);
-    scene.add(cap);
+  const elkCache = new Map();
+  elkHerd.forEach(([x, z, heading, kind]) => {
+    const key = JSON.stringify(kind);
+    if (!elkCache.has(key)) elkCache.set(key, elkGeometry(THREE, kind));
+    const elk = new THREE.Mesh(elkCache.get(key), elkMaterial);
+    elk.position.set(x, terrainHeight(x, z), z);
+    elk.rotation.y = heading;
+    elk.scale.setScalar(kind.bull ? 1.08 : 0.95);
+    elk.castShadow = true;
+    scene.add(elk);
   });
 
-  // ---- The glacial lake and its valley -------------------------------------
-  // Rock flour from the glaciers turns these lakes that bright, milky turquoise.
-  const water = new THREE.Mesh(
-    new THREE.CircleGeometry(1, 64).rotateX(-Math.PI / 2),
-    new THREE.MeshStandardMaterial({ color: 0x2aaebd, emissive: 0x0d6670, emissiveIntensity: 0.35, roughness: 0.18, metalness: 0.15 }),
-  );
-  water.scale.set(LAKE.rx * 1.06, 1, LAKE.rz * 1.06);
-  water.position.set(LAKE.x, LAKE.level, LAKE.z);
-  water.receiveShadow = true;
-  scene.add(water);
-  // A paler band where the shallows meet the shore.
-  const shallows = new THREE.Mesh(
-    new THREE.RingGeometry(0.9, 1.06, 64).rotateX(-Math.PI / 2),
-    new THREE.MeshBasicMaterial({ color: 0x8fd6d3, transparent: true, opacity: 0.55, depthWrite: false }),
-  );
-  shallows.scale.copy(water.scale).multiplyScalar(1 / 1.06);
-  shallows.position.set(LAKE.x, LAKE.level + 0.02, LAKE.z);
-  scene.add(shallows);
-
-  // A tight row of jagged, snow-dusted peaks right behind the lake, closer and
-  // sharper than the main range, so the water sits in a steep valley.
-  const valleyRock = new THREE.MeshStandardMaterial({ color: 0x9eaabb, emissive: 0x72809a, emissiveIntensity: 0.55, roughness: 0.95, flatShading: true, fog: false });
-  const valleyPeaks = [
-    [152, 205, 62, 22], [159, 214, 78, 24], [165, 204, 68, 20], [171, 218, 86, 26], [177, 206, 64, 20],
-    [183, 216, 80, 24], [189, 204, 60, 20], [195, 214, 74, 22], [201, 204, 58, 20], [207, 212, 66, 22],
-  ];
-  valleyPeaks.forEach(([deg, r, h, base], index) => {
-    const a = (deg * Math.PI) / 180;
-    const x = LAKE.x * 0.4 + Math.cos(a) * r;
-    const z = Math.sin(a) * r;
-    const y = terrainHeight(x, z) - 4;
-    const sides = 4 + (index % 2);
-    const peak = new THREE.Mesh(new THREE.ConeGeometry(base, h, sides, 1), valleyRock);
-    peak.position.set(x, y + h / 2, z);
-    peak.rotation.y = index * 2.3;
-    peak.rotation.z = (index % 3 - 1) * 0.06;
-    peak.scale.set(1.2, 1, 0.9);
-    scene.add(peak);
-    const capH = h * 0.38;
-    const cap = new THREE.Mesh(new THREE.ConeGeometry(base * 0.38, capH, sides, 1), snowMaterial);
-    cap.position.set(x, y + h - capH / 2 + 0.4, z);
-    cap.rotation.copy(peak.rotation);
-    cap.scale.copy(peak.scale);
-    scene.add(cap);
+  // Two red chairs on the near shore, looking out over the water.
+  const chair = redChairGeometry(THREE);
+  const chairMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 });
+  [[LAKE.x + LAKE.rx + 1.6, LAKE.z + 6.4, -1.45], [LAKE.x + LAKE.rx + 1.8, LAKE.z + 8.2, -1.75]].forEach(([x, z, yaw]) => {
+    const mesh = new THREE.Mesh(chair, chairMaterial);
+    mesh.position.set(x, terrainHeight(x, z), z);
+    mesh.rotation.y = yaw;
+    mesh.castShadow = true;
+    scene.add(mesh);
   });
 
   // A small timber canoe dock on the near (east) shore, with three red canoes.
@@ -610,6 +617,8 @@ export function createEnvironment(THREE, scene, { sections, anisotropy = 1 }) {
       const z = Math.sin(a) * r;
       if (rng() > 0.35 + smooth(50, 90, r) * 0.6) continue;
       if (lakeDistance(x, z) < 1.25 || (x < 0 && Math.abs(z - LAKE.z) < LAKE.rz * 0.8 && x > LAKE.x)) continue;
+      // Keep the western meadow open so the Rockies stay in view from town.
+      if (-x / r > 0.45 && rng() > 0.12) continue;
       const kind = rng() < 0.72 ? pineList : aspenList;
       kind.push([x, terrainHeight(x, z), z, 0.9 + rng() * 0.8, rng() * Math.PI * 2]);
     }
@@ -620,6 +629,21 @@ export function createEnvironment(THREE, scene, { sections, anisotropy = 1 }) {
       const z = Math.sin(a) * r;
       if (lakeDistance(x, z) < 1.1) continue;
       rockList.push([x, terrainHeight(x, z) + 0.1, z, 0.6 + rng() * 1.4, rng() * 6]);
+    }
+    let mountainPines = 0;
+    // Spruce and fir climbing the lower slopes of the Rockies, up to the treeline.
+    for (let i = 0; i < 9000 && mountainPines < 750; i += 1) {
+      const a = Math.PI * (0.55 + rng() * 0.9);
+      const r = 116 + Math.pow(rng(), 1.1) * 180;
+      const x = Math.cos(a) * r;
+      const z = Math.sin(a) * r;
+      if (lakeDistance(x, z) < 1.2) continue;
+      const h = terrainHeight(x, z);
+      const slope = Math.hypot(terrainHeight(x + 2, z) - h, terrainHeight(x, z + 2) - h) / 2;
+      const treeline = 28 + Math.sin(x * 0.05) * Math.cos(z * 0.04) * 6;
+      if (h > treeline || slope > 0.75 || mountainHeight(x, z) < 2) continue;
+      pineList.push([x, h - 0.2, z, 1.2 + rng() * 0.8, rng() * Math.PI * 2]);
+      mountainPines += 1;
     }
     // A heap of boulders at the near end of the lake, like the rockpile at Moraine Lake.
     for (let i = 0; i < 26; i += 1) {
@@ -656,6 +680,7 @@ export function createEnvironment(THREE, scene, { sections, anisotropy = 1 }) {
 
   function setQuality(level) {
     const low = level === 'low';
+    lakeWater.setReflect(!low);
     if (pines) pines.count = low ? lowCounts.pine : pines.instanceMatrix.count;
     if (aspens) aspens.count = low ? lowCounts.aspen : aspens.instanceMatrix.count;
     if (rocks) rocks.count = low ? lowCounts.rock : rocks.instanceMatrix.count;
@@ -674,7 +699,7 @@ export function createEnvironment(THREE, scene, { sections, anisotropy = 1 }) {
     return route;
   }
 
-  return { colliders, boostPads, plant, setQuality, ringRoute, signs, angles, spokes };
+  return { colliders, boostPads, plant, setQuality, ringRoute, signs, angles, spokes, update: (seconds) => lakeWater.update(seconds) };
 }
 
 /** Small deterministic random generator so the world is the same on every visit. */

@@ -50,9 +50,10 @@ function readQuality() {
 function buildWorld(THREE, { sections, controls, driveState, openArea, audio }) {
   const canvas = document.getElementById('world');
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(HAZE, 0.0058);
+  // Linear haze: crisp nearby, while the Rockies fade into the warm horizon.
+  scene.fog = new THREE.Fog(HAZE, 60, 1500);
 
-  const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 700);
+  const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 1200);
   const cameraRig = createCameraRig(THREE, camera);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !LOW_POWER, alpha: false, powerPreference: 'high-performance' });
   let pixelRatio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
@@ -66,12 +67,12 @@ function buildWorld(THREE, { sections, controls, driveState, openArea, audio }) 
   renderer.shadowMap.enabled = quality !== 'low';
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-  // Golden hour: cool sky fill, warm ground bounce, and a low sun from the west
-  // (behind the mountains) that throws long, soft shadows across the roads.
+  // Golden hour: cool sky fill, warm ground bounce, and a low sun from the east
+  // that lights the Rockies to the west (alpenglow) and throws long, soft shadows.
   const hemiLight = new THREE.HemisphereLight(0xc9d8ec, 0x8c7a57, 0.75);
   scene.add(hemiLight);
   const keyLight = new THREE.DirectionalLight(0xffcf98, 2.4);
-  keyLight.position.set(-62, 30, -20);
+  keyLight.position.set(52, 30, 38);
   keyLight.castShadow = quality !== 'low';
   keyLight.shadow.mapSize.set(2048, 2048);
   keyLight.shadow.bias = -0.0005;
@@ -449,6 +450,7 @@ function buildWorld(THREE, { sections, controls, driveState, openArea, audio }) 
 
     offerTips(now, state, movement, nearestDistance);
     tips.update(now);
+    environment.update(REDUCED_MOTION ? 0 : now / 1000);
 
     renderer.render(scene, camera);
     adaptResolution(delta);
