@@ -194,7 +194,7 @@
   /* The rule above every section rises into a small mountain skyline at its right end. */
   background:
     url("../assets/alberta/ridge.svg") right top / 460px 34px no-repeat,
-    linear-gradient(var(--rule-ink), var(--rule-ink)) left 33px / calc(100% - 459px) 1.5px no-repeat;
+    linear-gradient(var(--rule-ink), var(--rule-ink)) left 32.5px / calc(100% - 459px) 1.5px no-repeat;
   margin-bottom: var(--s7);
 }
 .section-scene { grid-column: 10 / -1; grid-row: 1 / span 3; align-self: start; margin: 0; }
@@ -266,8 +266,7 @@
 .case-study {
   display: grid; grid-template-columns: subgrid; grid-column: 1 / -1;
   margin-bottom: var(--s9);
-  padding-top: var(--s5);
-  border-top: 2px solid var(--rule-ink);
+  padding-top: calc(30px + var(--s5));
   scroll-margin-top: 120px;
 }
 .case-study > * { grid-column: 1 / -1; min-width: 0; }
@@ -390,7 +389,7 @@ figcaption b { color: var(--mark); font-weight: 500; }
 .iteration-list p { margin-top: 2px !important; color: var(--ink-2); font-size: var(--t-small); line-height: 1.55; }
 
 /* ---- How my design grew ---- */
-.growth { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; padding-top: var(--s4); border-top: 2px solid var(--rule-ink); margin-bottom: var(--s6); scroll-margin-top: 120px; }
+.growth { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; padding-top: calc(30px + var(--s4)); margin-bottom: var(--s6); scroll-margin-top: 120px; }
 .growth > .tag { grid-column: 1 / span 3; color: var(--mark); }
 .growth > h3 { grid-column: 4 / -1; font: 400 clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem)/1.1 var(--serif); letter-spacing: -.015em; }
 .growth > p:not(.tag) { grid-column: 4 / span 7; margin-top: var(--s4) !important; color: var(--ink-2); font: 400 1.1875rem/1.55 var(--serif); }
@@ -578,7 +577,7 @@ figcaption b { color: var(--mark); font-weight: 500; }
   .section-heading .eyebrow, .section-heading .section-meta { grid-column: 1 / -1; }
   .section-heading h2 { grid-column: 1 / -1; grid-row: auto; margin-top: var(--s3); }
   .section-scene { grid-column: 1 / -1; grid-row: auto; margin-top: var(--s4); max-width: 520px; }
-  .section-heading { background-size: 300px 22px, calc(100% - 299px) 1.5px; background-position: right top, left 21px; padding-top: calc(22px + var(--s4)); }
+  .section-heading { background-size: 300px 22px, calc(100% - 299px) 1.5px; background-position: right top, left 20.6px; padding-top: calc(22px + var(--s4)); }
   .section-heading .section-meta { grid-row: 3; margin-top: var(--s2); }
   .lead, .ref-note, .philosophy, .contact-intro, .contact-email, .contact-links, .case-team, .ref-list { grid-column: 1 / -1 !important; }
   .case-takeaway { grid-column: 1 / -1 !important; }
@@ -720,7 +719,7 @@ figcaption { font-size: .9375rem; }
 .dg-label text { fill: var(--ink-3); font: 400 12px var(--sans); text-anchor: middle; }
 
 /* Final reflection. */
-.reflection-block { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; padding-top: var(--s4); border-top: 2px solid var(--rule-ink); margin-bottom: var(--s8); scroll-margin-top: 120px; }
+.reflection-block { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; padding-top: calc(30px + var(--s4)); margin-bottom: var(--s8); scroll-margin-top: 120px; }
 .reflection-block > .tag { grid-column: 1 / span 3; color: var(--mark); }
 .reflection-block > h3 { grid-column: 4 / -1; font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.25rem); line-height: 1.15; }
 .reflection-block .reflection-body { grid-column: 4 / span 8; margin-top: var(--s4); }
@@ -767,3 +766,33 @@ figcaption { font-size: .9375rem; }
 }
 .story-media > .story-media--pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); align-items: start; }
 @media (max-width: 600px) { .story-media > .story-media--pair { grid-template-columns: 1fr; } }
+
+/* ---------- Alberta line art in the page background ----------
+   Engraved ranges close each section, contour lines drift behind its top,
+   and the heavier dividers grow into a stand of pines. */
+.case-study, .growth, .reflection-block {
+  background:
+    url("../assets/alberta/treeline.svg") right top / 300px 30px no-repeat,
+    linear-gradient(var(--rule-ink), var(--rule-ink)) left 28.5px / calc(100% - 299px) 2px no-repeat;
+}
+.classic-section, .view-inner {
+  padding-bottom: calc(var(--s7) + 15vw);
+  background:
+    url("../assets/alberta/range-line-a.svg") center bottom / 100% auto no-repeat,
+    url("../assets/alberta/topo-ink.svg") right -8% top 2% / min(760px, 62%) auto no-repeat;
+}
+.classic-section:nth-child(even) {
+  background:
+    url("../assets/alberta/range-line-b.svg") center bottom / 100% auto no-repeat,
+    url("../assets/alberta/topo-ink.svg") left -10% top 2% / min(760px, 62%) auto no-repeat;
+}
+.portfolio-hero {
+  background:
+    url("../assets/alberta/range-line-hero.svg") center bottom / 100% auto no-repeat,
+    url("../assets/alberta/topo.svg") left -60px top -40px / min(900px, 80%) auto no-repeat;
+  padding-bottom: calc(var(--s7) + 9vw);
+}
+@media (max-width: 860px) {
+  .classic-section, .view-inner { padding-bottom: calc(var(--s7) + 22vw); }
+  .case-study, .growth, .reflection-block { background-size: 200px 20px, calc(100% - 199px) 2px; background-position: right top, left 18.5px; padding-top: calc(20px + var(--s4)); }
+}
