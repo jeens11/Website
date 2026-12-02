@@ -111,15 +111,6 @@
 .hero-aside { grid-column: 9 / -1; grid-row: 1; display: flex; flex-direction: column; gap: var(--s6); }
 .hero-aside > .latest-project { margin-top: auto; }
 .hero-alberta { margin: var(--s2) 0 0; }
-.hero-route { margin: 0; }
-.hero-route-title { margin-bottom: var(--s2); color: var(--ink); font: 600 var(--t-micro)/1.4 var(--sans); letter-spacing: .02em; }
-.hero-route svg { display: block; width: 100%; height: auto; overflow: visible; }
-.hero-route .route-line { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 7 5; }
-.hero-route .route-city rect { fill: #7c8797; }
-.hero-route .route-stops circle { fill: var(--night); stroke: var(--ink); stroke-width: 2.2; }
-.hero-route .route-labels text { fill: var(--ink-2); font: 400 17px var(--sans); paint-order: stroke; stroke: var(--night); stroke-width: 5px; stroke-linejoin: round; }
-.hero-route .route-labels .rl-name { fill: var(--ink); font-weight: 600; font-size: 19px; }
-.hero-route figcaption { padding-top: var(--s2); color: var(--ink-3); font-size: var(--t-micro); }
 .hero-alberta img { display: block; width: 100%; height: auto; }
 .hero-alberta figcaption { padding-top: var(--s2); color: var(--ink-3); font-size: var(--t-micro); }
 .latest-project { display: block; color: inherit; text-decoration: none; }
