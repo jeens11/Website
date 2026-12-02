@@ -254,7 +254,8 @@
 /* Portrait footage: keep its own shape instead of sitting in black side bars. */
 .case-media--portrait { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s5); align-items: end; }
 .case-media--portrait video { width: auto; max-width: min(100%, 404px); max-height: 72vh; aspect-ratio: 404 / 720; background: var(--ink); }
-.case-media--portrait figcaption { max-width: 16em; margin: 0; }
+.case-media--portrait figcaption { max-width: 17em; margin: 0; }
+figcaption code { font: 400 .8125rem var(--mono); color: var(--ink-2); }
 @media (max-width: 600px) { .case-media--portrait { grid-template-columns: 1fr; } .case-media--portrait video { width: 100%; max-height: 80vh; } .case-media--portrait figcaption { max-width: none; margin-top: var(--s2); } }
 figcaption { margin-top: var(--s2); color: var(--ink-3); font-size: var(--t-small); line-height: 1.5; }
 figcaption b { color: var(--mark); font-weight: 500; }
