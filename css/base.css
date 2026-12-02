@@ -28,13 +28,13 @@
   --serif: "Newsreader", "Iowan Old Style", Georgia, serif;
   --sans: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
   --mono: "IBM Plex Mono", "SFMono-Regular", Menlo, monospace;
-  --t-micro: .75rem;    /* 12 — metadata */
-  --t-small: .875rem;   /* 14 — captions, notes */
-  --t-body: 1.0625rem;  /* 17 — reading */
-  --t-lead: 1.3125rem;  /* 21 — lead paragraphs */
+  --t-micro: .75rem;    /* 12: metadata */
+  --t-small: .875rem;   /* 14: captions, notes */
+  --t-body: 1.0625rem;  /* 17: reading */
+  --t-lead: 1.3125rem;  /* 21: lead paragraphs */
   --t-h4: 1.25rem;      /* 20 */
   --t-h3: 1.75rem;      /* 28 */
-  --t-h2: clamp(2.125rem, 1.4rem + 2.6vw, 3.25rem); /* 34–52 */
+  --t-h2: clamp(2.125rem, 1.4rem + 2.6vw, 3.25rem); /* 34 to 52 */
 
   /* Space (4px base) */
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px;

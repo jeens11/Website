@@ -2,8 +2,8 @@
    The printed pages: every section, in the non-3D view and in the overlay
    opened from the 3D world.
 
-   Composition: one 12-column grid. Labels live in columns 1–3 (the margin),
-   reading text in 4–12. Hairline rules separate; nothing is boxed unless it
+   Composition: one 12-column grid. Labels live in columns 1 to 3 (the margin),
+   reading text in 4 to 12. Hairline rules separate; nothing is boxed unless it
    is an artefact (a sketch, a screenshot, a video).
    ========================================================================== */
 
@@ -105,7 +105,6 @@
 .portfolio-quick > span { width: 100%; color: var(--ink-3); font: 400 var(--t-micro) var(--mono); }
 .portfolio-quick a { text-decoration: underline; text-decoration-color: var(--rule); }
 .portfolio-quick a:hover { text-decoration-color: var(--mark); }
-.portfolio-quick a[target="_blank"]::after, .case-links a[target="_blank"]::after { content: " ↗"; font-family: var(--sans); }
 
 .latest-project { grid-column: 9 / -1; align-self: end; display: block; color: inherit; text-decoration: none; }
 .latest-project > img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; filter: saturate(.85); }
@@ -239,7 +238,7 @@
 .case-head > div { grid-column: 1 / span 5; }
 .case-head > .case-media { grid-column: 7 / -1; }
 .case-label { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); color: var(--ink-3); }
-.case-label .project-state::before { content: "— "; }
+.case-label .project-state::before { content: "· "; }
 .case-study h3 { margin-top: var(--s5) !important; font: 400 clamp(2.25rem, 1.6rem + 2.2vw, 3.25rem)/1.02 var(--serif); letter-spacing: -.02em; }
 .case-subtitle { margin-top: var(--s3) !important; color: var(--ink-2); font: italic 400 var(--t-lead)/1.4 var(--serif); }
 .case-description { margin-top: var(--s5) !important; color: var(--ink-2); line-height: 1.65; }
@@ -377,7 +376,7 @@ figcaption b { color: var(--mark); font-weight: 500; }
 .metric { display: block; margin-top: var(--s4); color: var(--ink); font: 400 1.125rem/1.35 var(--serif); font-variant-numeric: lining-nums; }
 
 /* ==========================================================================
-   02 · Skills — an index of ideas, read row by row.
+   02 · Skills: an index of ideas, read row by row.
    ========================================================================== */
 .learn-grid { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; border-top: 1px solid var(--rule-ink); }
 .learn-card { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; row-gap: var(--s3); padding: var(--s5) 0; border-bottom: 1px solid var(--rule); }
@@ -411,7 +410,7 @@ figcaption b { color: var(--mark); font-weight: 500; }
 .method-matrix i { display: inline-block; width: 1.5em; overflow: hidden; color: transparent; font-size: 0; font-style: normal; vertical-align: middle; }
 .method-matrix i::after { display: block; font: 400 1rem/1 var(--sans); }
 .method-matrix i.yes::after { content: "●"; color: var(--ink); }
-.method-matrix i.no::after { content: "–"; color: var(--rule); }
+.method-matrix i.no::after { content: "○"; color: var(--rule); }
 
 .skill-grid { grid-column: 1 / -1; border-top: 1px solid var(--rule-ink); }
 .skill-card { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); padding: var(--s3) 0; border-bottom: 1px solid var(--rule); }

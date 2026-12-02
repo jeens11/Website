@@ -1,5 +1,5 @@
 // One ordered list drives every menu, tab, map marker and 3D platform, so the
-// numbering is always 01–06 in the same order everywhere. `preview` is shown on
+// numbering is always 01 to 06 in the same order everywhere. `preview` is shown on
 // the card that appears as the car drives up to a platform.
 export const portfolioSections = [
   { id: 'projects',   number: '01', label: 'Work',       mapLabel: 'WORK',       summary: 'Case studies · Four-Part Harmony, AirSculpt & Toast Conductor', preview: 'Inside: three case studies, how my design grew, four data projects', file: 'sections/projects.html',   landmark: 'projects',   color: '#e07a55' },

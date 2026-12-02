@@ -14,7 +14,7 @@ const BOARDS = [
   {
     id: 'skills-beyond', gate: 'skills', anchor: 'beyond', kind: 'beyond lecture', title: 'Beyond the course', subtitle: '02 · Skills', side: 1,
     heading: 'Reading I looked up myself',
-    lines: ['Feedforward · Djajadiningrat et al.', 'Calm technology · Weiser & Brown', 'Human–food interaction · CHI 2019', 'Midas touch · Jacob', 'Reflective practice · Schön'],
+    lines: ['Feedforward · Djajadiningrat et al.', 'Calm technology · Weiser & Brown', 'Human-food interaction · CHI 2019', 'Midas touch · Jacob', 'Reflective practice · Schön'],
   },
   {
     id: 'philosophy-values', gate: 'philosophy', anchor: 'values', kind: 'design values', title: 'Design for discovery', subtitle: '03 · Philosophy', side: -1,

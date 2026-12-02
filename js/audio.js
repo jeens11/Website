@@ -1,5 +1,5 @@
 /**
- * Synthesized audio — no sound files. Engine hum, drift squeal, boost whoosh,
+ * Synthesized audio, no sound files. Engine hum, drift squeal, boost whoosh,
  * and UI blips (no background music), all built with the Web Audio API.
  * Browsers only allow audio after a user gesture, so everything starts on the
  * first key press or click.
