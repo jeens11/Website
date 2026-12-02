@@ -787,3 +787,145 @@ figcaption { font-size: .9375rem; }
   .classic-section, .view-inner { padding-bottom: calc(var(--s7) + 22vw); }
   .case-study, .growth, .reflection-block { background-size: 200px 20px, calc(100% - 199px) 2px; background-position: right top, left 18.5px; padding-top: calc(20px + var(--s4)); }
 }
+
+
+/* ==========================================================================
+   Alpine theme v3: the reading view as a walk through the Rockies.
+   Snow paper, pine ink, glacier teal accent; Alegreya for display type.
+   Each section opens on its own environment; the art fades in from the
+   paper at the top and lands on paper at the bottom, so stops flow together.
+   ========================================================================== */
+.classic-site, .content-view {
+  --paper: #f6f4ee; --paper-deep: #ece8dd;
+  --ink: #18211d; --ink-2: #34403a; --ink-3: #59615b;
+  --rule: #dcd8cc; --rule-ink: #18211d;
+  --mark: #1d6b74;
+  --glacier: #2aa7b4; --pine: #2f4734; --timber: #8a5a36; --stone: #8e877c;
+  --display: "Alegreya", Georgia, "Times New Roman", serif;
+  --env-h: min(35vw, 640px);
+  background: var(--paper);
+}
+.classic-site ::selection, .content-view ::selection { background: #bfe7e4; color: var(--ink); }
+.content-view { overflow-x: hidden; }
+
+/* Display type. */
+:is(.classic-site, .content-view) :is(.section-heading h2, .case-study h3, .growth > h3, .reflection-block h3, .latest-project-bottom h2, .trail-map-title, .subheading .sh-text) {
+  font-family: var(--display); font-weight: 600; letter-spacing: -.01em;
+}
+.section-heading h2 { font-size: clamp(2.5rem, 1.6rem + 3.2vw, 4.5rem); line-height: 1; }
+.case-study h3 { font-size: clamp(2.4rem, 1.7rem + 2.4vw, 3.75rem); line-height: 1.02; }
+.growth > h3, .reflection-block h3 { font-size: clamp(1.9rem, 1.4rem + 1.6vw, 2.75rem); line-height: 1.1; }
+.section-heading .eyebrow, .portfolio-toc a span, .project-jump a span, .subheading .sh-num { color: var(--mark); }
+
+/* Header: conventional links, with an elevation line underneath. */
+.portfolio-header { position: sticky; border-bottom: 0; }
+.trail-progress { position: absolute; left: 0; right: 0; bottom: -12px; height: 16px; pointer-events: none; }
+.trail-progress svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.trail-progress .tp-base { fill: none; stroke: var(--rule); stroke-width: 1.5; }
+.trail-progress .tp-done { fill: none; stroke: var(--mark); stroke-width: 2.5; }
+.tp-stops { position: absolute; inset: 0; }
+.tp-stop { position: absolute; top: -3px; width: 18px; height: 18px; margin-left: -9px; pointer-events: auto; }
+.tp-stop::before { content: ""; position: absolute; left: 5px; top: 5px; width: 8px; height: 8px; background: var(--paper); border: 2px solid var(--ink); transform: rotate(45deg); }
+.tp-stop:hover::before, .tp-stop:focus-visible::before { background: var(--mark); border-color: var(--mark); }
+
+/* ---------- Opening landscape ---------- */
+.portfolio-hero { background: none; padding-top: 0; padding-bottom: var(--s8); row-gap: var(--s7); }
+.alpine-hero { grid-column: 1 / -1; grid-row: 1; position: relative; width: 100vw; margin-left: calc(50% - 50vw); }
+.ah-art { display: block; width: 100%; height: auto; overflow: hidden; }
+.ah-copy { position: absolute; z-index: 1; top: clamp(20px, 5vw, 80px); left: 0; right: 0; width: min(var(--page), calc(100% - 2 * var(--gutter))); margin: 0 auto; }
+.ah-copy .portfolio-kicker { margin: 0; color: var(--ink-2); font: 500 var(--t-small)/1.4 var(--sans); letter-spacing: .01em; }
+.ah-title { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ah-name-text { font: 700 136px var(--display); fill: var(--ink); letter-spacing: -2px; }
+.ah-cue { margin: 0; padding-top: var(--s2); color: var(--ink-3); font-size: var(--t-micro); text-align: center; }
+.ah-cue::after { content: ""; display: block; width: 1px; height: 28px; margin: var(--s2) auto 0; background: var(--ink-3); transform-origin: top; animation: ahCue 2.4s ease-in-out infinite; }
+@keyframes ahCue { 0%, 100% { transform: scaleY(.35); } 50% { transform: scaleY(1); } }
+.ah-layer { will-change: transform; }
+.ah-cloud--0 { animation: ahDrift 90s ease-in-out infinite alternate; }
+.ah-cloud--1 { animation: ahDrift 120s ease-in-out infinite alternate-reverse; }
+@keyframes ahDrift { from { transform: translateX(-60px); } to { transform: translateX(70px); } }
+.ah-ripples { animation: ahShimmer 7s ease-in-out infinite alternate; }
+@keyframes ahShimmer { from { transform: translateX(-12px); opacity: .45; } to { transform: translateX(14px); opacity: .85; } }
+.ah-sway { transform-box: fill-box; transform-origin: 50% 100%; animation: ahSway 10s ease-in-out infinite alternate; }
+@keyframes ahSway { from { transform: rotate(-.6deg); } to { transform: rotate(.6deg); } }
+.ah-canoe { animation: ahCanoe 30s ease-in-out infinite alternate; }
+@keyframes ahCanoe { from { transform: translateX(-40px); } to { transform: translateX(60px); } }
+
+.portfolio-hero .portfolio-intro { grid-row: 2; }
+.portfolio-hero .hero-aside { grid-row: 2; }
+.hero-aside > .latest-project { margin-top: 0; }
+.portfolio-summary { margin-top: 0 !important; font-size: clamp(1.25rem, 1.1rem + .5vw, 1.5rem); line-height: 1.5; color: var(--ink-2); }
+.primary-link { background: var(--pine); }
+.primary-link:hover { background: var(--mark); }
+
+/* Trail map: the contents as six stops along one dashed trail. */
+.trail-map { grid-column: 1 / -1; grid-row: 3; padding-top: var(--s6); }
+.trail-map-title { margin: 0 0 var(--s5); font-size: 1.875rem; }
+.trail-map-title span { display: block; margin-top: var(--s1); color: var(--ink-3); font: 400 var(--t-small)/1.4 var(--sans); letter-spacing: 0; }
+.portfolio-toc { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--s4); margin: 0; padding: 0; border: 0; }
+.portfolio-toc li { position: relative; border: 0; }
+.portfolio-toc li:not(:last-child)::after { content: ""; position: absolute; top: 31px; left: 72px; right: calc(-1 * var(--s4) + 6px); border-top: 2px dashed var(--timber); }
+.portfolio-toc a { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 0; }
+.portfolio-toc a::before { content: ""; width: 62px; height: 62px; margin-bottom: var(--s3); border-radius: 50%; background: var(--paper) center / 36px no-repeat; box-shadow: inset 0 0 0 2px var(--ink); }
+.portfolio-toc a span { font: 600 var(--t-micro) var(--sans); }
+.portfolio-toc a b { font: 600 1.375rem/1.2 var(--display); }
+.portfolio-toc a small { margin-top: 2px; color: var(--ink-3); font-size: .9375rem; line-height: 1.45; }
+.portfolio-toc a:hover::before { box-shadow: inset 0 0 0 2px var(--mark); background-color: #e3f1ef; }
+.portfolio-toc a[data-area="projects"]::before { background-image: url("../assets/alberta/sym-projects.svg"); }
+.portfolio-toc a[data-area="skills"]::before { background-image: url("../assets/alberta/sym-skills.svg"); }
+.portfolio-toc a[data-area="philosophy"]::before { background-image: url("../assets/alberta/sym-philosophy.svg"); }
+.portfolio-toc a[data-area="experience"]::before { background-image: url("../assets/alberta/sym-experience.svg"); }
+.portfolio-toc a[data-area="education"]::before { background-image: url("../assets/alberta/sym-education.svg"); }
+.portfolio-toc a[data-area="contact"]::before { background-image: url("../assets/alberta/sym-contact.svg"); }
+
+/* ---------- Environments ---------- */
+.classic-section, .classic-section:nth-child(even), .view-inner { position: relative; isolation: isolate; background: none; padding-bottom: var(--s8); }
+.classic-section { padding-top: 0; }
+.view-inner { margin-top: 0; }
+.section-heading { background: none; }
+.section-heading[data-env] { position: relative; padding-top: var(--s8); padding-bottom: calc(var(--env-h) * .84); margin-bottom: var(--s6); }
+.section-heading[data-env]::before { content: ""; position: absolute; z-index: -1; left: calc(50% - 50vw); width: 100vw; bottom: 0; height: var(--env-h); background: center bottom / cover no-repeat; }
+.section-heading[data-env] h2 { max-width: 14em; }
+.section-heading[data-env="trailhead"]::before, .env-band[data-env="trailhead"] { background-image: url("../assets/alberta/env-trailhead.svg"); }
+.section-heading[data-env="forest"]::before, .env-band[data-env="forest"] { background-image: url("../assets/alberta/env-forest.svg"); }
+.section-heading[data-env="moraine"]::before, .env-band[data-env="moraine"] { background-image: url("../assets/alberta/env-moraine.svg"); }
+.section-heading[data-env="lodge"]::before, .env-band[data-env="lodge"] { background-image: url("../assets/alberta/env-lodge.svg"); }
+.section-heading[data-env="trail"]::before, .env-band[data-env="trail"] { background-image: url("../assets/alberta/env-trail.svg"); }
+.section-heading[data-env="waterfall"]::before, .env-band[data-env="waterfall"] { background-image: url("../assets/alberta/env-waterfall.svg"); }
+.section-heading[data-env="pond"]::before, .env-band[data-env="pond"] { background-image: url("../assets/alberta/env-pond.svg"); }
+.section-heading[data-env="boardwalk"]::before, .env-band[data-env="boardwalk"] { background-image: url("../assets/alberta/env-boardwalk.svg"); }
+.section-heading[data-env="hoodoos"]::before, .env-band[data-env="hoodoos"] { background-image: url("../assets/alberta/env-hoodoos.svg"); }
+.section-heading[data-env="viewpoint"]::before, .env-band[data-env="viewpoint"] { background-image: url("../assets/alberta/env-viewpoint.svg"); }
+
+.env-band { grid-column: 1 / -1; position: relative; width: 100vw; margin-left: calc(50% - 50vw); height: var(--env-h); margin-bottom: var(--s6); background: center bottom / cover no-repeat; }
+.env-sign { position: absolute; top: 14%; left: max(var(--gutter), calc((100vw - var(--page)) / 2)); display: inline-flex; align-items: baseline; gap: var(--s3); margin: 0; padding: 8px 18px 9px; background: var(--timber); color: #f8efdd; font: 600 1.25rem/1.1 var(--display); box-shadow: inset 0 0 0 2px #6e4528; }
+.env-sign span { font: 600 var(--t-micro)/1 var(--sans); letter-spacing: .04em; color: #f1dcb4; }
+.case-study, .growth { background: none; padding-top: 0; }
+.case-study { margin-bottom: var(--s8); }
+.trail-reveal { position: absolute; inset: 0; width: 100%; height: 100%; }
+.trail-reveal path { fill: none; stroke: var(--timber); stroke-width: 3.4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+
+/* Quiet section endings: a hairline of pines instead of a hard rule. */
+.reflection-block { background: url("../assets/alberta/treeline.svg") right top / 300px 30px no-repeat, linear-gradient(var(--rule-ink), var(--rule-ink)) left 28.5px / calc(100% - 299px) 2px no-repeat; }
+
+@media (max-width: 1080px) {
+  .portfolio-hero .portfolio-intro, .portfolio-hero .hero-aside, .trail-map { grid-row: auto; }
+  .portfolio-toc { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: var(--s6); }
+  .portfolio-toc li:nth-child(3)::after { display: none; }
+}
+@media (max-width: 760px) {
+  .classic-site, .content-view { --env-h: 62vw; }
+  .ah-copy { position: static; padding: var(--s6) 0 var(--s3); }
+  .ah-title { position: static; width: auto; height: auto; margin: var(--s2) 0 0; overflow: visible; clip: auto; white-space: normal; font: 700 clamp(2.5rem, 9vw, 3.25rem)/1.02 var(--display); letter-spacing: -.01em; }
+  .ah-name { display: none; }
+  .portfolio-toc { grid-template-columns: 1fr; gap: var(--s5); }
+  .portfolio-toc li:not(:last-child)::after { top: 62px; bottom: calc(-1 * var(--s5)); left: 30px; right: auto; border-top: 0; border-left: 2px dashed var(--timber); }
+  .portfolio-toc a { display: grid; grid-template-columns: 62px 1fr; column-gap: var(--s4); }
+  .portfolio-toc a::before { grid-row: 1 / span 3; margin: 0; }
+  .portfolio-toc a :is(span, b, small) { grid-column: 2; }
+  .section-heading[data-env] { padding-top: var(--s6); }
+  .env-sign { font-size: 1rem; top: 10%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ah-cloud--0, .ah-cloud--1, .ah-ripples, .ah-sway, .ah-canoe, .ah-cue::after { animation: none; }
+  .trail-reveal path { stroke-dashoffset: 0; }
+}

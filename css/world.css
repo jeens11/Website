@@ -329,3 +329,12 @@ body.has-driven .world-coordinate { bottom: var(--s5); }
 
 /* The welcome card steps aside for good once the visitor starts driving. */
 body.has-driven .hero { opacity: 0; visibility: hidden; transition: opacity .5s ease, visibility .5s; }
+
+/* Alpine look for the opening chooser: display serif, pine and glacier colours. */
+.intro { background: #f6f4ee; }
+.intro-mark { font-family: "Alegreya", Georgia, serif; font-weight: 700; letter-spacing: -.01em; color: #18211d; }
+.intro-question { font-family: "Alegreya", Georgia, serif !important; font-size: 1.5rem; }
+.intro-choice b { font-family: "Alegreya", Georgia, serif; font-weight: 600; }
+.intro-choice--primary { border-color: #2f4734; background: #2f4734; }
+.intro-choice--primary:hover, .intro-choice--primary:focus-visible { border-color: #1d6b74; background: #1d6b74; }
+.intro-direct a { text-decoration-color: #1d6b74; }

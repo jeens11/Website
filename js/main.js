@@ -4,6 +4,7 @@ import { createNavigation } from './navigation.js';
 import { createDriveState } from './world/drive-state.js';
 import { startWorld } from './world/world.js';
 import { createAudio } from './audio.js';
+import { initJourney } from './journey.js';
 
 const view = document.getElementById('contentView');
 const classic = document.getElementById('classicSite');
@@ -131,3 +132,5 @@ if (document.body.classList.contains('portfolio-mode') || !supportsWebGL()) {
   });
   chooseClassic.focus({ preventScroll: true });
 }
+
+initJourney();

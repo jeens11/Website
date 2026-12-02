@@ -101,7 +101,9 @@ js/world/environment.js    Terrain, roads, signs, wall, trees, rocks, lake and d
 js/world/alberta.js        The Rockies (noise terrain), reflective glacial lake, lodge, elk, red chairs
 js/world/autopilot.js      Auto-drive to a map/signpost destination
 js/world/sky.js            Fixed golden-hour sky gradient and haze colour
-assets/alberta/            Illustrated Rockies panorama and lake valley (generated SVG)
+assets/alberta/            Generated SVG art: env-*.svg environment bands (one per section and
+                           case study), sym-*.svg trail-map symbols, panorama, line art
+js/journey.js              Reading view: hero parallax, elevation progress line, trail reveal
 js/world/tips.js           One-time contextual driving tips
 js/world/minimap.js        Map drawing and current-car marker
 js/audio.js                Synthesized engine, drift, boost, UI sounds and music
