@@ -63,9 +63,11 @@ sky drifts slowly between dusk and midnight, and the headlights brighten as
 it darkens. Visiting all six sections sets off fireworks and shows the resume,
 email and non-3D links.
 
-In the world, two billboards beside the Projects landmark show AirSculpt and
-Four-Part Harmony. Drive up to one and press E (or tap Open), or click it, to
-jump straight to that case study.
+In the world, boards beside the landmarks preview what is inside: three
+project screenshots at Work, "What I learned" and "Beyond the course" at
+Skills, and "Design for discovery" (values) and "Keep & drop" at Philosophy.
+Drive up to one and press E (or tap Open), or click it, to jump straight to
+that part of the page.
 
 PERFORMANCE
 Phones and low-core machines render at a lower resolution without shadows.
@@ -74,11 +76,10 @@ the world pauses while a section or the portfolio is open.
 
 PROJECT STRUCTURE
 index.html                 Page shell and accessible interface landmarks
-css/base.css               Theme, typography, and shared defaults
-css/world.css              Header, 3D scene overlay, map, prompts, controls
-css/sections.css           Portfolio overlays and section content styles
-css/responsive.css          Tablet, phone, touch, and reduced-motion rules
-css/portfolio.css           Default portfolio layout, mobile navigation, case studies
+css/base.css               Design tokens (paper, ink, night), type scale, spacing, page mechanics
+css/world.css              3D world chrome: top bar, welcome panel, HUD, map, prompts, touch controls
+css/site.css               Every reading page (non-3D view and the in-world overlay): 12-column grid,
+                           case studies, skills index, philosophy, tables, lightbox, responsive rules
 js/main.js                 Application startup and dependency wiring
 js/portfolio-data.js       Section labels, scene landmarks, and section paths
 js/controls.js             Keyboard, joystick, drift, reset, and interaction input
@@ -89,7 +90,7 @@ js/world/world.js          Three.js scene, render loop, and destination interact
 js/world/camera-rig.js     Fixed-distance chase camera and destination framing
 js/world/player.js         Car model and Three.js visual synchronization
 js/world/destinations.js   Portfolio landmarks, landing pads, labels, and boost pads
-js/world/billboards.js     Project 01/02 screenshot billboards at the Work landmark
+js/world/billboards.js     Project screenshot boards and section preview boards
 js/world/autopilot.js      Auto-drive to a map/signpost destination
 js/world/signpost.js       Signpost by the start pointing to each section
 js/world/sky.js            Slow dusk-to-midnight sky, fog and light cycle
@@ -98,7 +99,6 @@ js/world/minimap.js        Map drawing and current-car marker
 js/world/decoration.js     Center particle sculpture, neon skyline pillars, floating sparks
 js/world/effects.js        Drift smoke, sparks and boost flame particles
 js/audio.js                Synthesized engine, drift, boost, UI sounds and music
-css/theme.css              Colors, gradients, animations and speedometer
 sections/*.html            One editable content file per portfolio destination
 assets/                    Project visuals, report, demo video, and resume
 

@@ -60,7 +60,7 @@ export function createMiniMap(canvas, markerContainer, gates, player, worldRadiu
     context.translate(carX, carY);
     context.rotate(-player.car.rotation.y);
     context.fillStyle = '#f0f4ff';
-    context.shadowColor = '#ff4fa3';
+    context.shadowColor = '#e07a55';
     context.shadowBlur = 7;
     context.beginPath();
     context.moveTo(0, -6);

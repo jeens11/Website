@@ -3,15 +3,15 @@ const CYCLE_MS = 180000;
 const STOP_OFFSETS = [0, 0.28, 0.46, 0.5, 1];
 
 const NIGHT = {
-  stops: ['#07041a', '#1b0c3d', '#3c2060', '#241046', '#0a0714'],
-  fog: '#241046',
+  stops: ['#050608', '#0c0f15', '#1b1f27', '#12151b', '#07080a'],
+  fog: '#14171d',
   hemi: 1.0,
   key: 1.3,
   stars: 0.8,
 };
 const DUSK = {
-  stops: ['#2a1a5e', '#5a3488', '#c7739e', '#6b3a78', '#160b2c'],
-  fog: '#4a2a66',
+  stops: ['#16171c', '#2e2a2a', '#7d5a46', '#352b27', '#0f0f10'],
+  fog: '#2a2523',
   hemi: 1.35,
   key: 1.65,
   stars: 0.12,

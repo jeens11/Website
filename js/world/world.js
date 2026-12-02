@@ -15,7 +15,7 @@ const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module
 const INTERACTION_RANGE = 12;
 // The preview card appears from this far away; the section opens within INTERACTION_RANGE.
 const PREVIEW_RANGE = 26;
-const FOG_COLOR = 0x241046;
+const FOG_COLOR = 0x16171b;
 const BILLBOARD_RANGE = 7.5;
 
 // Phones and low-core machines get fewer pixels and no shadow pass.
@@ -32,7 +32,10 @@ export async function startWorld({ sections, controls, driveState, openArea, aud
   const [THREE] = await Promise.all([
     import(THREE_URL),
     // Canvas labels draw with the site fonts, so wait for them first.
-    document.fonts?.load('700 62px Manrope').catch(() => {}),
+    Promise.all([
+      document.fonts?.load('500 62px Newsreader'),
+      document.fonts?.load('500 34px "IBM Plex Mono"'),
+    ]).catch(() => {}),
   ]);
   onProgress?.('Building the world…');
   return buildWorld(THREE, { sections, controls, driveState, openArea, audio });
@@ -58,14 +61,14 @@ function makeFloorTitle(THREE) {
   canvas.height = 512;
   const context = canvas.getContext('2d');
   context.textAlign = 'center';
-  context.shadowColor = '#b9a4ff';
+  context.shadowColor = '#e0c9a6';
   context.shadowBlur = 28;
-  context.fillStyle = '#f2ecff';
-  context.font = '800 168px Manrope, Arial, sans-serif';
+  context.fillStyle = '#f4f1ea';
+  context.font = '500 168px Newsreader, Georgia, serif';
   context.fillText('JAWAD NAHEEN SHAMIM', 1024, 230);
   context.shadowBlur = 12;
-  context.fillStyle = '#c9b8ff';
-  context.font = '500 64px "DM Mono", monospace';
+  context.fillStyle = '#cfc6b3';
+  context.font = '500 64px "IBM Plex Mono", monospace';
   context.fillText('DESIGN PORTFOLIO  ·  CPSC 581  ·  DRIVE TO EXPLORE', 1024, 380);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
@@ -95,9 +98,9 @@ function buildWorld(THREE, { sections, controls, driveState, openArea, audio }) 
   renderer.shadowMap.enabled = !LOW_POWER;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-  const hemiLight = new THREE.HemisphereLight(0xb98cff, 0x1a0b30, 1.0);
+  const hemiLight = new THREE.HemisphereLight(0xd6cdbd, 0x121210, 1.0);
   scene.add(hemiLight);
-  const keyLight = new THREE.DirectionalLight(0xe9e2ff, 1.3);
+  const keyLight = new THREE.DirectionalLight(0xefe9dd, 1.3);
   keyLight.position.set(-14, 24, 13);
   keyLight.castShadow = !LOW_POWER;
   keyLight.shadow.mapSize.set(2048, 2048);
@@ -106,7 +109,7 @@ function buildWorld(THREE, { sections, controls, driveState, openArea, audio }) 
   Object.assign(keyLight.shadow.camera, { left: -48, right: 48, top: 48, bottom: -48, near: 1, far: 90 });
   keyLight.shadow.camera.updateProjectionMatrix();
   scene.add(keyLight);
-  const centerLight = new THREE.PointLight(0x9a82d8, 80, 120, 2);
+  const centerLight = new THREE.PointLight(0xbfae8e, 80, 120, 2);
   centerLight.position.set(0, 11, 0);
   scene.add(centerLight);
 
@@ -114,7 +117,7 @@ function buildWorld(THREE, { sections, controls, driveState, openArea, audio }) 
   // glow pool under the centerpiece.
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(260, 260),
-    new THREE.MeshStandardMaterial({ color: 0x150b30, roughness: 0.92, metalness: 0.08 }),
+    new THREE.MeshStandardMaterial({ color: 0x17171a, roughness: 0.92, metalness: 0.08 }),
   );
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = -0.06;
@@ -125,14 +128,14 @@ function buildWorld(THREE, { sections, controls, driveState, openArea, audio }) 
   for (const [ringRadius, opacity] of [[15, 0.32], [32.5, 0.22], [ARENA_RADIUS + 0.6, 0.5]]) {
     const ring = new THREE.Mesh(
       new THREE.RingGeometry(ringRadius - 0.09, ringRadius + 0.09, 160),
-      new THREE.MeshBasicMaterial({ color: 0xb9a4ff, transparent: true, opacity, depthWrite: false }),
+      new THREE.MeshBasicMaterial({ color: 0xe0c9a6, transparent: true, opacity, depthWrite: false }),
     );
     ring.rotation.x = -Math.PI / 2;
     ring.position.y = 0.02;
     scene.add(ring);
   }
 
-  const grid = new THREE.GridHelper(260, 130, 0x9a82d8, 0x3a2a66);
+  const grid = new THREE.GridHelper(260, 130, 0xbfae8e, 0x2c2b27);
   grid.position.y = 0;
   (Array.isArray(grid.material) ? grid.material : [grid.material]).forEach((material) => {
     material.transparent = true;
@@ -143,7 +146,7 @@ function buildWorld(THREE, { sections, controls, driveState, openArea, audio }) 
   const glowTexture = makeGlowTexture(THREE);
   const glowPool = new THREE.Mesh(
     new THREE.PlaneGeometry(110, 110),
-    new THREE.MeshBasicMaterial({ map: glowTexture, color: 0x7f6bc0, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false }),
+    new THREE.MeshBasicMaterial({ map: glowTexture, color: 0x9c8c70, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false }),
   );
   glowPool.rotation.x = -Math.PI / 2;
   glowPool.position.y = 0.03;
@@ -174,10 +177,7 @@ function buildWorld(THREE, { sections, controls, driveState, openArea, audio }) 
   const effects = createEffects(THREE, scene, 640);
   const { gates, boostPads, radius } = createDestinations(THREE, scene, sections);
   const player = createPlayer(THREE, scene, driveState);
-  const projectGate = gates.find((gate) => gate.section.id === 'projects');
-  const billboards = projectGate
-    ? createBillboards(THREE, scene, projectGate, { anisotropy: renderer.capabilities.getMaxAnisotropy() })
-    : [];
+  const billboards = createBillboards(THREE, scene, gates, { anisotropy: renderer.capabilities.getMaxAnisotropy() });
   const signpost = createSignpost(THREE, scene, gates);
   const autopilot = createAutopilot(driveState);
   const tips = createTips(document.getElementById('worldTip'));
@@ -313,7 +313,7 @@ function buildWorld(THREE, { sections, controls, driveState, openArea, audio }) 
 
   function openNearest() {
     if (nearBillboard) {
-      openArea('projects', nearBillboard.id);
+      openArea(nearBillboard.section, nearBillboard.anchor);
       return;
     }
     if (nearEnough) {
@@ -343,7 +343,7 @@ function buildWorld(THREE, { sections, controls, driveState, openArea, audio }) 
       openNearButton.textContent = canOpen ? 'Open' : `${away}M`;
       if (nearBillboard) {
         promptTitle.textContent = nearBillboard.title;
-        promptDistance.textContent = `${nearBillboard.subtitle} · case study`;
+        promptDistance.textContent = `${nearBillboard.subtitle} · ${nearBillboard.kind}`;
         promptPreview.textContent = '';
         prompt.style.removeProperty('--accent');
       } else {
@@ -378,7 +378,7 @@ function buildWorld(THREE, { sections, controls, driveState, openArea, audio }) 
     }
     const board = billboards.find((item) => item.hitboxes.includes(hits[0].object));
     if (board) {
-      openArea('projects', board.id);
+      openArea(board.section, board.anchor);
       return;
     }
     const gate = gates.find((item) => item.hitbox === hits[0].object);
@@ -513,7 +513,8 @@ function buildWorld(THREE, { sections, controls, driveState, openArea, audio }) 
         billboardDistance = distance;
         nearBillboard = board;
       }
-      board.spot.intensity = 6 + (board === nearBillboard ? 8 : 0);
+      if (board.spot) board.spot.intensity = 6 + (board === nearBillboard ? 8 : 0);
+      else board.edge.scale.y = board === nearBillboard ? 2.5 : 1;
     });
 
     showNearest(nearest, nearestDistance, now);

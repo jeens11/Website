@@ -7,7 +7,7 @@ function makeBoardTexture(THREE, section) {
   canvas.width = 1040;
   canvas.height = 200;
   const context = canvas.getContext('2d');
-  context.fillStyle = 'rgba(18, 8, 38, .95)';
+  context.fillStyle = 'rgba(20, 20, 18, .95)';
   context.beginPath();
   context.roundRect(6, 6, 1028, 188, 30);
   context.fill();
@@ -18,13 +18,13 @@ function makeBoardTexture(THREE, section) {
   context.beginPath();
   context.roundRect(28, 32, 136, 136, 20);
   context.fill();
-  context.fillStyle = '#12082a';
-  context.font = '500 72px "DM Mono", monospace';
+  context.fillStyle = '#141412';
+  context.font = '500 72px "IBM Plex Mono", monospace';
   context.textAlign = 'center';
   context.fillText(section.number, 96, 126);
   context.textAlign = 'left';
   context.fillStyle = '#ffffff';
-  context.font = '800 84px Manrope, Arial, sans-serif';
+  context.font = '500 84px Newsreader, Georgia, serif';
   context.fillText(section.mapLabel, 196, 130);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
@@ -37,17 +37,17 @@ export function createSignpost(THREE, scene, gates) {
   group.position.set(POST_X, 0, POST_Z);
   scene.add(group);
 
-  const postMaterial = new THREE.MeshStandardMaterial({ color: 0xe9e2ff, emissive: 0x3a2a66, emissiveIntensity: 0.6, metalness: 0.4, roughness: 0.35 });
+  const postMaterial = new THREE.MeshStandardMaterial({ color: 0xefe9dd, emissive: 0x2c2b27, emissiveIntensity: 0.6, metalness: 0.4, roughness: 0.35 });
   const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 4.7, 10), postMaterial);
   pole.position.y = 2.35;
   pole.castShadow = true;
   group.add(pole);
-  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), new THREE.MeshBasicMaterial({ color: 0xb9a4ff }));
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), new THREE.MeshBasicMaterial({ color: 0xe0c9a6 }));
   cap.position.y = 4.78;
   group.add(cap);
   const ring = new THREE.Mesh(
     new THREE.RingGeometry(0.7, 0.82, 40),
-    new THREE.MeshBasicMaterial({ color: 0xb9a4ff, transparent: true, opacity: 0.6, depthWrite: false }),
+    new THREE.MeshBasicMaterial({ color: 0xe0c9a6, transparent: true, opacity: 0.6, depthWrite: false }),
   );
   ring.rotation.x = -Math.PI / 2;
   ring.position.y = 0.03;

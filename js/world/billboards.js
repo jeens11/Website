@@ -1,14 +1,36 @@
-// Left to right as you face the Work platform: Project 01, then Project 02;
-// Project 03 stands behind the platform (`radial` pushes it further out).
-const PROJECTS = [
-  { id: 'four-part-harmony', title: 'Four-Part Harmony', subtitle: 'Project 01 · Group Project 1', image: 'assets/cover-000.webp', side: -1 },
-  { id: 'airsculpt', title: 'AirSculpt', subtitle: 'Project 02 · Group Project 2', image: 'assets/airsculpt/studio.webp', side: 1 },
-  { id: 'toast-conductor', title: 'Toast Conductor', subtitle: 'Project 03 · Group Project 3', image: 'assets/toast-conductor/cover-clink.webp', side: 0, radial: 46 },
+// Boards stand beside a destination platform and open a specific part of its page.
+// Image boards show a project screenshot; text boards preview a section's content
+// (check-in 1 feedback: show the sub-page content inside the 3D world).
+// `side` is left (-1) / right (1) as you face the platform; `radial` pushes a board further out.
+const BOARDS = [
+  { id: 'four-part-harmony', gate: 'projects', anchor: 'four-part-harmony', kind: 'case study', title: 'Four-Part Harmony', subtitle: 'Project 01 · Group Project 1', image: 'assets/cover-000.webp', side: -1 },
+  { id: 'airsculpt', gate: 'projects', anchor: 'airsculpt', kind: 'case study', title: 'AirSculpt', subtitle: 'Project 02 · Group Project 2', image: 'assets/airsculpt/studio.webp', side: 1 },
+  { id: 'toast-conductor', gate: 'projects', anchor: 'toast-conductor', kind: 'case study', title: 'Toast Conductor', subtitle: 'Project 03 · Group Project 3', image: 'assets/toast-conductor/cover-clink.webp', side: 0, radial: 46 },
+  {
+    id: 'skills-course', gate: 'skills', kind: 'course concepts', title: 'What I learned', subtitle: '02 · Skills', side: -1,
+    heading: '10 CPSC 581 concepts, used in 3 projects',
+    lines: ['Sketching · Buxton', 'Prototyping · Houde & Hill', 'Ideation & fixation · 10+10', 'Proxemics & F-formations', 'Storyboarding · Truong et al.', 'Physical computing · sensors', 'Critique · I like / I wish / what if'],
+  },
+  {
+    id: 'skills-beyond', gate: 'skills', anchor: 'beyond', kind: 'beyond lecture', title: 'Beyond the course', subtitle: '02 · Skills', side: 1,
+    heading: 'Reading I looked up myself',
+    lines: ['Feedforward · Djajadiningrat et al.', 'Calm technology · Weiser & Brown', 'Human–food interaction · CHI 2019', 'Midas touch · Jacob', 'Reflective practice · Schön'],
+  },
+  {
+    id: 'philosophy-values', gate: 'philosophy', anchor: 'values', kind: 'design values', title: 'Design for discovery', subtitle: '03 · Philosophy', side: -1,
+    heading: 'Five values',
+    lines: ['01  Make the invisible visible', '02  Feedback with context', '03  Let people experiment', '04  Reduce before adding', '05  Know when to stay quiet'],
+  },
+  {
+    id: 'philosophy-references', gate: 'philosophy', anchor: 'references', kind: 'reading list', title: 'Keep & drop', subtitle: '03 · Philosophy', side: 1,
+    heading: 'Tools I adopted, and set aside',
+    lines: ['+  Sketching, criteria tables', '+  Scenario walkthroughs', '+  Wizard-of-Oz, peer critique', '−  Global scores, extra hardware', '−  Sensors that guess', '−  Alarms and blame'],
+  },
 ];
 const WIDTH = 6.4;
 const HEIGHT = 4;
 
-function makeCaptionTexture(THREE, project, color) {
+function makeCaptionTexture(THREE, board, color) {
   const canvas = document.createElement('canvas');
   canvas.width = 1024;
   canvas.height = 200;
@@ -20,53 +42,96 @@ function makeCaptionTexture(THREE, project, color) {
   context.fillStyle = color;
   context.fillRect(40, 48, 8, 104);
   context.fillStyle = '#ffffff';
-  context.font = '700 72px Manrope, Arial, sans-serif';
-  context.fillText(project.title, 78, 110);
+  context.font = '500 72px Newsreader, Georgia, serif';
+  context.fillText(board.title, 78, 110);
   context.fillStyle = '#c9bfe6';
-  context.font = '500 34px "DM Mono", monospace';
-  context.fillText(`${project.subtitle.toUpperCase()}  ·  PRESS E TO OPEN`, 80, 164);
+  context.font = '500 34px "IBM Plex Mono", monospace';
+  context.fillText(`${board.subtitle.toUpperCase()}  ·  PRESS E TO OPEN`, 80, 164);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   return texture;
 }
 
-/** Screenshot billboards beside the Projects destination; each opens its case study. */
-export function createBillboards(THREE, scene, gate, { anisotropy = 1 } = {}) {
-  const loader = new THREE.TextureLoader();
-  const color = `#${gate.color.getHexString()}`;
-  const frameMaterial = new THREE.MeshStandardMaterial({ color: 0x15102a, metalness: 0.5, roughness: 0.4 });
-  const glowMaterial = new THREE.MeshBasicMaterial({ color: gate.color });
-  const tangentX = Math.cos(gate.angle + Math.PI / 2);
-  const tangentZ = Math.sin(gate.angle + Math.PI / 2);
+// The screen of a text board: a short list drawn at the same 1.6 aspect as the frame.
+function makeTextTexture(THREE, board, color) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024;
+  canvas.height = 640;
+  const context = canvas.getContext('2d');
+  const gradient = context.createLinearGradient(0, 0, 1024, 640);
+  gradient.addColorStop(0, '#1d1636');
+  gradient.addColorStop(1, '#0d0a18');
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, 1024, 640);
+  context.fillStyle = color;
+  context.font = '500 30px "IBM Plex Mono", monospace';
+  context.fillText(board.kind.toUpperCase(), 64, 82);
+  context.fillStyle = '#ffffff';
+  context.font = '500 50px Newsreader, Georgia, serif';
+  context.fillText(board.heading, 64, 150);
+  context.fillRect(64, 178, 120, 4);
+  const lineHeight = Math.min(62, 400 / board.lines.length);
+  context.font = '500 36px Newsreader, Georgia, serif';
+  board.lines.forEach((line, index) => {
+    const y = 246 + index * lineHeight;
+    context.fillStyle = color;
+    context.beginPath();
+    context.arc(78, y - 12, 6, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = '#e4def2';
+    context.fillText(line, 104, y);
+  });
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
 
-  return PROJECTS.map((project) => {
+/** Boards beside destination platforms; each opens its section at the matching anchor. */
+export function createBillboards(THREE, scene, gates, { anisotropy = 1 } = {}) {
+  const loader = new THREE.TextureLoader();
+  const frameMaterial = new THREE.MeshStandardMaterial({ color: 0x15102a, metalness: 0.5, roughness: 0.4 });
+
+  return BOARDS.flatMap((board) => {
+    const gate = gates.find((item) => item.section.id === board.gate);
+    if (!gate) return [];
+    const color = `#${gate.color.getHexString()}`;
+    const glowMaterial = new THREE.MeshBasicMaterial({ color: gate.color });
+    const tangentX = Math.cos(gate.angle + Math.PI / 2);
+    const tangentZ = Math.sin(gate.angle + Math.PI / 2);
     const group = new THREE.Group();
-    const radial = project.radial ?? 35;
-    const x = Math.cos(gate.angle) * radial + tangentX * project.side * 10;
-    const z = Math.sin(gate.angle) * radial + tangentZ * project.side * 10;
+    const radial = board.radial ?? 35;
+    const x = Math.cos(gate.angle) * radial + tangentX * board.side * 10;
+    const z = Math.sin(gate.angle) * radial + tangentZ * board.side * 10;
     group.position.set(x, 0, z);
-    // Face a point between the arena centre and the Projects platform.
+    // Face a point between the arena centre and the platform.
     group.rotation.y = Math.atan2(gate.pos.x * 0.55 - x, gate.pos.z * 0.55 - z);
     scene.add(group);
 
     const screenMaterial = new THREE.MeshBasicMaterial({ color: 0x222034 });
-    loader.load(project.image, (texture) => {
-      texture.colorSpace = THREE.SRGBColorSpace;
+    const screen = new THREE.Mesh(new THREE.PlaneGeometry(WIDTH, HEIGHT), screenMaterial);
+    if (board.image) {
+      loader.load(board.image, (texture) => {
+        texture.colorSpace = THREE.SRGBColorSpace;
+        texture.anisotropy = anisotropy;
+        // Fit the screenshot inside the frame at its own aspect ratio (no stretching).
+        const aspect = texture.image.width / texture.image.height;
+        if (aspect > WIDTH / HEIGHT) screen.scale.y = WIDTH / aspect / HEIGHT;
+        else screen.scale.x = HEIGHT * aspect / WIDTH;
+        screenMaterial.map = texture;
+        screenMaterial.color.set(0xffffff);
+        screenMaterial.needsUpdate = true;
+      });
+    } else {
+      const texture = makeTextTexture(THREE, board, color);
       texture.anisotropy = anisotropy;
-      // Fit the screenshot inside the frame at its own aspect ratio (no stretching).
-      const aspect = texture.image.width / texture.image.height;
-      if (aspect > WIDTH / HEIGHT) screen.scale.y = WIDTH / aspect / HEIGHT;
-      else screen.scale.x = HEIGHT * aspect / WIDTH;
       screenMaterial.map = texture;
       screenMaterial.color.set(0xffffff);
-      screenMaterial.needsUpdate = true;
-    });
+    }
 
     const frame = new THREE.Mesh(new THREE.BoxGeometry(WIDTH + 0.36, HEIGHT + 0.36, 0.24), frameMaterial);
     frame.position.y = 2.6 + HEIGHT / 2;
     frame.castShadow = true;
     group.add(frame);
-    const screen = new THREE.Mesh(new THREE.PlaneGeometry(WIDTH, HEIGHT), screenMaterial);
     screen.position.set(0, frame.position.y, 0.13);
     group.add(screen);
     const edge = new THREE.Mesh(new THREE.BoxGeometry(WIDTH + 0.5, 0.07, 0.3), glowMaterial);
@@ -75,7 +140,7 @@ export function createBillboards(THREE, scene, gate, { anisotropy = 1 } = {}) {
 
     const caption = new THREE.Mesh(
       new THREE.PlaneGeometry(WIDTH, WIDTH * 200 / 1024),
-      new THREE.MeshBasicMaterial({ map: makeCaptionTexture(THREE, project, color), transparent: true }),
+      new THREE.MeshBasicMaterial({ map: makeCaptionTexture(THREE, board, color), transparent: true }),
     );
     caption.position.set(0, 1.85, 0.13);
     group.add(caption);
@@ -87,10 +152,14 @@ export function createBillboards(THREE, scene, gate, { anisotropy = 1 } = {}) {
       group.add(post);
     }
 
-    const spot = new THREE.PointLight(gate.color, 6, 10, 2);
-    spot.position.set(0, 5, 2.5);
-    group.add(spot);
+    // Text boards are self-lit; only screenshot boards get a light (keeps the light count low).
+    let spot = null;
+    if (board.image) {
+      spot = new THREE.PointLight(gate.color, 6, 10, 2);
+      spot.position.set(0, 5, 2.5);
+      group.add(spot);
+    }
 
-    return { ...project, group, hitboxes: [screen, caption], pos: new THREE.Vector3(x, 0, z), spot };
+    return [{ ...board, section: board.gate, group, hitboxes: [screen, caption], pos: new THREE.Vector3(x, 0, z), spot, edge }];
   });
 }

@@ -1,5 +1,5 @@
 // Mostly lilac and white, with a touch of pink, so the skyline stays calm.
-export const PALETTE = [0xb9a4ff, 0xe9e2ff, 0xb9a4ff, 0xf58fbf, 0xd9ccff];
+export const PALETTE = [0xe0c9a6, 0xefe9dd, 0xe0c9a6, 0xe07a55, 0xe6dccb];
 
 export function createCenterpiece(THREE, scene) {
   const count = 1400;
@@ -78,14 +78,14 @@ export function createCenterpiece(THREE, scene) {
 
   const shell = new THREE.Mesh(
     new THREE.SphereGeometry(4.9, 24, 20),
-    new THREE.MeshBasicMaterial({ color: 0x7a4bd0, wireframe: true, transparent: true, opacity: 0.09 }),
+    new THREE.MeshBasicMaterial({ color: 0x8a8478, wireframe: true, transparent: true, opacity: 0.09 }),
   );
   shell.position.y = 9.6;
   scene.add(shell);
 
   const rings = [];
     for (let index = 0; index < 3; index += 1) {
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(5.8 + index * 0.46, 0.03, 4, 100), new THREE.MeshBasicMaterial({ color: [0xb9a4ff, 0xe9e2ff, 0xf58fbf][index], transparent: true, opacity: 0.28 }));
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(5.8 + index * 0.46, 0.03, 4, 100), new THREE.MeshBasicMaterial({ color: [0xe0c9a6, 0xefe9dd, 0xe07a55][index], transparent: true, opacity: 0.28 }));
     ring.position.y = 9.6;
     ring.rotation.x = Math.PI / 2 + index * 0.18;
     ring.rotation.z = index * 0.52;
@@ -98,7 +98,7 @@ export function createCenterpiece(THREE, scene) {
 
 export function createOuterPillars(THREE, scene) {
   const group = new THREE.Group();
-  const bodyMaterial = new THREE.MeshStandardMaterial({ color: 0x120b24, metalness: 0.5, roughness: 0.6, emissive: 0x08041a });
+  const bodyMaterial = new THREE.MeshStandardMaterial({ color: 0x141412, metalness: 0.5, roughness: 0.6, emissive: 0x0b0b0a });
   const glowMaterials = PALETTE.map((color) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9 }));
   const pillars = [];
   const count = 36;

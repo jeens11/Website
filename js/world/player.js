@@ -13,14 +13,14 @@ export function createPlayer(THREE, scene, driveState) {
   const chassis = new THREE.Group();
   car.add(chassis);
 
-  const body = new THREE.MeshStandardMaterial({ color: 0xe9e2ff, emissive: 0x1d1a30, emissiveIntensity: 0.3, metalness: 0.55, roughness: 0.28 });
-  const white = new THREE.MeshStandardMaterial({ color: 0xf6f1ff, emissive: 0x201a3a, emissiveIntensity: 0.3, metalness: 0.3, roughness: 0.3 });
-  const cyan = new THREE.MeshStandardMaterial({ color: 0xb9a4ff, emissive: 0xb9a4ff, emissiveIntensity: 0.9, metalness: 0.2, roughness: 0.3 });
-  const glass = new THREE.MeshStandardMaterial({ color: 0x1a1030, metalness: 0.6, roughness: 0.15, emissive: 0x2b1763, emissiveIntensity: 0.5 });
-  const tire = new THREE.MeshStandardMaterial({ color: 0x0a0812, roughness: 0.9 });
-  const rim = new THREE.MeshStandardMaterial({ color: 0xcfc6ee, emissive: 0x3a3358, emissiveIntensity: 0.4, metalness: 0.8, roughness: 0.25 });
+  const body = new THREE.MeshStandardMaterial({ color: 0xefe9dd, emissive: 0x1c1b19, emissiveIntensity: 0.3, metalness: 0.55, roughness: 0.28 });
+  const white = new THREE.MeshStandardMaterial({ color: 0xf4f1ea, emissive: 0x1e1d1a, emissiveIntensity: 0.3, metalness: 0.3, roughness: 0.3 });
+  const cyan = new THREE.MeshStandardMaterial({ color: 0xe0c9a6, emissive: 0xe0c9a6, emissiveIntensity: 0.9, metalness: 0.2, roughness: 0.3 });
+  const glass = new THREE.MeshStandardMaterial({ color: 0x15161a, metalness: 0.6, roughness: 0.15, emissive: 0x2a2620, emissiveIntensity: 0.5 });
+  const tire = new THREE.MeshStandardMaterial({ color: 0x0b0b0c, roughness: 0.9 });
+  const rim = new THREE.MeshStandardMaterial({ color: 0xd2cdc2, emissive: 0x37342d, emissiveIntensity: 0.4, metalness: 0.8, roughness: 0.25 });
   const lamp = new THREE.MeshBasicMaterial({ color: 0xfff4c8 });
-  const brakeLamp = new THREE.MeshBasicMaterial({ color: 0xff2d55 });
+  const brakeLamp = new THREE.MeshBasicMaterial({ color: 0xd8432f });
 
   function box(width, height, depth, material, x, y, z, parent = chassis) {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), material);
@@ -119,7 +119,7 @@ export function createPlayer(THREE, scene, driveState) {
     headlight.intensity = 50 + 70 * night;
   }
 
-  const underglow = new THREE.PointLight(0xb9a4ff, 5, 8, 2);
+  const underglow = new THREE.PointLight(0xe0c9a6, 5, 8, 2);
   underglow.position.set(0, 0.2, 0);
   car.add(underglow);
   const glowColor = new THREE.Color();
@@ -181,11 +181,11 @@ export function createPlayer(THREE, scene, driveState) {
 
     // Brake lights flare when braking or reversing.
     const braking = input.keys.has('down') || input.joyY < -0.22 || Boolean(driveState.autoInput?.brake);
-    brakeLamp.color.setHex(braking ? 0xff6b86 : 0xc2183a);
+    brakeLamp.color.setHex(braking ? 0xf07a5e : 0xa8321f);
     tailL.scale.y = tailR.scale.y = braking ? 1.6 : 1;
 
     // Underglow shifts color with the driving mode.
-    glowColor.set(movement.boosting ? 0xf08a5d : (drifting && Math.abs(state.slip) > 0.5 ? 0xf58fbf : 0xb9a4ff));
+    glowColor.set(movement.boosting ? 0xf08a5d : (drifting && Math.abs(state.slip) > 0.5 ? 0xe07a55 : 0xe0c9a6));
     underglow.color.lerp(glowColor, 1 - Math.exp(-10 * delta));
     cyan.emissive.copy(underglow.color);
     cyan.color.copy(underglow.color);

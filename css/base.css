@@ -1,60 +1,98 @@
+/* ==========================================================================
+   Foundation: tokens, reset, page mechanics.
+   Two surfaces share one type system:
+   - the night drive (3D world + HUD), ink-dark;
+   - the printed pages (sections, non-3D view), warm paper.
+   ========================================================================== */
+
 :root {
-  color-scheme: dark;
-  --background: #0a0714;
-  --panel: #110c22;
-  --ink: #f6f3ff;
-  --muted: #b5adc9;
-  --quiet: #8179a0;
-  --line: rgba(220, 205, 255, 0.16);
-  --pink: #ee6aa7;
-  --violet: #a58cf0;
-  --cyan: #6fd3c8;
-  --yellow: #e8c35a;
-  --orange: #f08a5d;
-  --accent: #ee6aa7;
-  --accent-soft: color-mix(in srgb, var(--accent) 58%, #ffffff);
-  --blue: var(--accent);
-  --blue-soft: var(--accent-soft);
-  --rainbow: linear-gradient(100deg, #f58fbf, #b9a4ff);
-  --mono: "DM Mono", "SFMono-Regular", Consolas, monospace;
-  --sans: "DM Sans", Arial, sans-serif;
-  --display: Manrope, "DM Sans", Arial, sans-serif;
-  --header-height: 58px;
+  /* Paper */
+  --paper: #f4f1ea;
+  --paper-deep: #ebe6db;
+  --ink: #191814;
+  --ink-2: #3f3c35;
+  --ink-3: #6e6a60;
+  --rule: #d9d3c5;
+  --rule-ink: #191814;
+  --mark: #b23a1a;            /* pencil red: links, numerals, "mine" markers */
+
+  /* Night (HUD) */
+  --night: #121210;
+  --night-panel: rgba(18, 18, 16, .9);
+  --night-ink: #f4f1ea;
+  --night-muted: #a8a397;
+  --night-rule: rgba(244, 241, 234, .18);
+  --night-mark: #e07a55;
+
+  /* Type */
+  --serif: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --sans: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", "SFMono-Regular", Menlo, monospace;
+  --t-micro: .75rem;    /* 12 — metadata */
+  --t-small: .875rem;   /* 14 — captions, notes */
+  --t-body: 1.0625rem;  /* 17 — reading */
+  --t-lead: 1.3125rem;  /* 21 — lead paragraphs */
+  --t-h4: 1.25rem;      /* 20 */
+  --t-h3: 1.75rem;      /* 28 */
+  --t-h2: clamp(2.125rem, 1.4rem + 2.6vw, 3.25rem); /* 34–52 */
+
+  /* Space (4px base) */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px;
+  --s6: 32px; --s7: 48px; --s8: 64px; --s9: 96px; --s10: 128px;
+
+  --page: 1240px;
+  --gutter: clamp(20px, 4vw, 48px);
+  --header-height: 56px;
+
+  /* Kept for the 3D world scripts, which read --accent per section. */
+  --accent: var(--night-mark);
+  --accent-soft: var(--night-mark);
 }
 
 * { box-sizing: border-box; }
 html, body { width: 100%; height: 100%; margin: 0; }
-html { background: var(--background); }
+html { background: var(--night); -webkit-text-size-adjust: 100%; }
 body {
   overflow: hidden;
   overscroll-behavior: none;
-  color: var(--ink);
-  background: var(--background);
-  font: 14px/1.55 var(--sans);
+  color: var(--night-ink);
+  background: var(--night);
+  font: 400 var(--t-body)/1.6 var(--sans);
+  font-kerning: normal;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 a { color: inherit; }
 button { color: inherit; font: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }
-.mono, .eyebrow, .tag, .micro, .nav, .view-top, .classic-nav, .section-meta,
-.section-footer, .scene-hint, .map-caption, .mobile-caption, .prompt-distance,
-.skill-card .tag, .process-strip span, .principle-grid span {
-  font-family: var(--mono);
-  text-transform: uppercase;
-  letter-spacing: .09em;
-}
+img, video { max-width: 100%; }
+::selection { background: var(--mark); color: var(--paper); }
+[hidden] { display: none !important; }
+
 .sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
-a:focus-visible, button:focus-visible {
-  outline: 2px solid var(--accent-soft);
-  outline-offset: 3px;
+:focus-visible { outline: 2px solid var(--mark); outline-offset: 3px; }
+
+/* ---------- Page mechanics (unchanged behaviour) ---------- */
+html { scroll-behavior: smooth; scroll-padding-top: 112px; }
+body.portfolio-mode { height: auto; min-height: 100svh; overflow-x: clip; overflow-y: auto; overscroll-behavior: auto; background: var(--paper); }
+body.portfolio-mode > :is(.topbar, #world, #boostEffect, .hero, .world-coordinate, .scene-hint, .speedo, .map-widget, .proximity-prompt, .mobile-controls, .load-error, .world-home, .world-tip, .world-reward, .world-progress) { display: none; }
+body.portfolio-mode .intro { display: none; }
+body.lightbox-open { overflow: hidden; }
+
+.content-view, .classic-site {
+  position: fixed; z-index: 12; inset: 0;
+  display: none; overflow-y: auto; overscroll-behavior: contain;
+}
+.content-view.open, .classic-site.open, body.portfolio-mode .classic-site { display: block; }
+body.portfolio-mode .classic-site { position: relative; inset: auto; overflow: visible; min-height: 100svh; }
+
+.only-touch { display: none; }
+@media (pointer: coarse) { .only-keys { display: none; } .only-touch { display: inline; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }

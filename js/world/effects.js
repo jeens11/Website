@@ -59,7 +59,7 @@ export function createEffects(THREE, scene, max = 220) {
           car.localToWorld(worldPoint);
           emit(worldPoint.x, worldPoint.y, worldPoint.z,
             (Math.random() - 0.5) * 1.6, 0.6 + Math.random() * 1.1, (Math.random() - 0.5) * 1.6,
-            Math.random() < 0.25 ? '#f58fbf' : '#e9e2ff', 0.55);
+            Math.random() < 0.25 ? '#e07a55' : '#efe9dd', 0.55);
         }
       }
     }
@@ -72,7 +72,7 @@ export function createEffects(THREE, scene, max = 220) {
         const dirZ = Math.cos(car.rotation.y);
         emit(worldPoint.x, worldPoint.y, worldPoint.z,
           dirX * back, (Math.random() - 0.4) * 0.8, dirZ * back,
-          Math.random() < 0.5 ? '#d9ccff' : '#f08a5d', 0.4);
+          Math.random() < 0.5 ? '#e6dccb' : '#f08a5d', 0.4);
       }
     }
   }
