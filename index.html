@@ -155,7 +155,7 @@
       </header>
       <section class="portfolio-hero" id="portfolioHome" aria-labelledby="portfolioTitle">
         <div class="portfolio-intro">
-          <p class="portfolio-kicker">CPSC 581 Human-Computer Interaction II · Design portfolio · Fall 2026</p>
+          <p class="portfolio-kicker"><svg class="rose-mark" viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><g fill="#e57a9b"><ellipse cx="0" cy="-6" rx="4.6" ry="5.6"/><ellipse cx="0" cy="-6" rx="4.6" ry="5.6" transform="rotate(72)"/><ellipse cx="0" cy="-6" rx="4.6" ry="5.6" transform="rotate(144)"/><ellipse cx="0" cy="-6" rx="4.6" ry="5.6" transform="rotate(216)"/><ellipse cx="0" cy="-6" rx="4.6" ry="5.6" transform="rotate(288)"/></g><circle r="2.8" fill="#f2c94c"/></svg>CPSC 581 Human-Computer Interaction II · Design portfolio · Fall 2026</p>
           <h1 id="portfolioTitle">Jawad Naheen Shamim</h1>
           <p class="portfolio-summary">I study computer science at the University of Calgary. This semester I designed three interactive systems: a band of animated teammates, a remote sculpting lesson, and a dinner-table centrepiece. Each one is about letting people learn by trying something and watching what happens.</p>
           <div class="portfolio-actions"><a class="primary-link" href="#projects" data-area="projects">Read the case studies</a><a class="text-link" href="#philosophy" data-area="philosophy">Design philosophy</a></div>
@@ -170,15 +170,45 @@
             <a href="assets/airsculpt/process.pdf" target="_blank" rel="noopener noreferrer">Project reports (PDF)</a>
           </nav>
         </div>
-        <figure class="hero-alberta">
-          <img src="assets/alberta/valley.svg" alt="Illustration of a turquoise glacial lake under jagged, snow-capped peaks, with a red canoe on the water" width="800" height="560" decoding="async">
-          <figcaption>The Rockies, a short drive west of Calgary.</figcaption>
-        </figure>
-        <a class="latest-project" href="#toast-conductor" data-project="toast-conductor" aria-label="Open Project 03, Toast Conductor">
-          <div class="latest-project-top"><span>Latest: Project 03</span></div>
-          <img src="assets/toast-conductor/cover-clink.webp" width="1132" height="637" alt="Toast Conductor breadboard prototype with the LCD reading *CLINK!* Beautiful." fetchpriority="high">
-          <div class="latest-project-bottom"><div><span>Physical computing · Augmented eating</span><h2>Toast Conductor</h2><p>Coasters that help a table raise their glasses together.</p></div></div>
-        </a>
+        <div class="hero-aside">
+          <figure class="hero-alberta">
+            <img src="assets/alberta/valley.svg" alt="Illustration of a turquoise glacial lake under jagged, snow-capped peaks, with a red canoe on the water" width="800" height="560" decoding="async">
+            <figcaption>The Rockies, a short drive west of Calgary.</figcaption>
+          </figure>
+          <figure class="hero-route">
+            <p class="hero-route-title">West from Calgary · prairie to peaks</p>
+            <svg viewBox="0 -6 600 232" role="img" aria-labelledby="routeDesc">
+              <desc id="routeDesc">Elevation profile driving west from Calgary at 1,045 metres to Banff at 1,383 metres, Lake Louise at 1,750 metres and Moraine Lake at 1,884 metres.</desc>
+              <defs>
+                <linearGradient id="routeGround" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#e3c45c"/><stop offset=".38" stop-color="#b9b062"/><stop offset=".55" stop-color="#4f6b45"/><stop offset="1" stop-color="#2f4734"/></linearGradient>
+                <linearGradient id="routeRange" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8e99ab"/><stop offset="1" stop-color="#c4ccd8"/></linearGradient>
+              </defs>
+              <path class="route-range" d="M250 220 L292 120 L318 138 L352 54 L380 104 L410 70 L436 98 L470 30 L496 82 L520 52 L548 22 L574 66 L600 40 L600 220Z" fill="url(#routeRange)"/>
+              <path d="M352 54 L341 76 L352 70 L360 80 L366 72Z M470 30 L458 52 L470 46 L478 56 L484 47Z M548 22 L535 44 L547 38 L556 49 L562 40Z M410 70 L402 84 L411 80 L417 86Z" fill="#ffffff"/>
+              <path d="M0 220 L0 196 L40 195 C 120 194 200 190 260 182 C 300 176 330 162 366 154 C 410 144 460 124 512 110 C 528 105 538 98 547 94 C 570 86 586 82 600 80 L600 220Z" fill="url(#routeGround)"/>
+              <path class="route-line" d="M0 196 L40 195 C 120 194 200 190 260 182 C 300 176 330 162 366 154 C 410 144 460 124 512 110 C 528 105 538 98 547 94 C 570 86 586 82 600 80"/>
+              <g class="route-city">
+                <rect x="12" y="170" width="9" height="25"/><rect x="23" y="160" width="10" height="35"/><rect x="35" y="166" width="8" height="29"/><rect x="45" y="152" width="9" height="43"/><rect x="56" y="172" width="10" height="23"/>
+                <rect x="67.5" y="138" width="3" height="57"/><ellipse cx="69" cy="137" rx="6" ry="3" fill="#c7402f"/>
+              </g>
+              <g class="route-stops">
+                <circle cx="40" cy="195" r="4.5"/><circle cx="366" cy="154" r="4.5"/><circle cx="512" cy="110" r="4.5"/><circle cx="547" cy="94" r="4.5"/>
+              </g>
+              <g class="route-labels">
+                <text x="4" y="98"><tspan class="rl-name">Calgary</tspan><tspan x="4" dy="21">1,045 m</tspan></text>
+                <text x="366" y="186" text-anchor="middle"><tspan class="rl-name">Banff</tspan><tspan x="366" dy="21">1,383 m · 130 km</tspan></text>
+                <text x="504" y="66" text-anchor="end"><tspan class="rl-name">Lake Louise</tspan><tspan x="504" dy="21">1,750 m · 185 km</tspan></text>
+                <text x="598" y="16" text-anchor="end"><tspan class="rl-name">Moraine Lake</tspan><tspan x="598" dy="21">1,884 m · 200 km</tspan></text>
+              </g>
+            </svg>
+            <figcaption>Elevation above sea level. Road distances from Calgary are approximate.</figcaption>
+          </figure>
+          <a class="latest-project" href="#toast-conductor" data-project="toast-conductor" aria-label="Open Project 03, Toast Conductor">
+            <div class="latest-project-top"><span>Latest: Project 03</span></div>
+            <img src="assets/toast-conductor/cover-clink.webp" width="1132" height="637" alt="Toast Conductor breadboard prototype with the LCD reading *CLINK!* Beautiful." fetchpriority="high">
+            <div class="latest-project-bottom"><div><span>Physical computing · Augmented eating</span><h2>Toast Conductor</h2><p>Coasters that help a table raise their glasses together.</p></div></div>
+          </a>
+        </div>
       </section>
       <p class="portfolio-status" id="portfolioStatus" role="status" hidden></p>
       <div id="classicContent" tabindex="-1"><p class="content-loading">Loading… You can also <a href="assets/airsculpt/process.pdf">read the AirSculpt report</a>.</p></div>
