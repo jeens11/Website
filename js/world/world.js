@@ -15,7 +15,7 @@ const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module
 const INTERACTION_RANGE = 12;
 // The preview card appears from this far away; the section opens within INTERACTION_RANGE.
 const PREVIEW_RANGE = 26;
-const FOG_COLOR = 0x16171b;
+const FOG_COLOR = 0xe9e8e3;
 const BILLBOARD_RANGE = 7.5;
 
 // Phones and low-core machines get fewer pixels and no shadow pass.
@@ -33,8 +33,8 @@ export async function startWorld({ sections, controls, driveState, openArea, aud
     import(THREE_URL),
     // Canvas labels draw with the site fonts, so wait for them first.
     Promise.all([
-      document.fonts?.load('500 62px Newsreader'),
-      document.fonts?.load('500 34px "IBM Plex Mono"'),
+      document.fonts?.load('600 62px "IBM Plex Sans"'),
+      document.fonts?.load('500 34px "IBM Plex Sans"'),
     ]).catch(() => {}),
   ]);
   onProgress?.('Building the world…');
@@ -61,20 +61,18 @@ function makeFloorTitle(THREE) {
   canvas.height = 512;
   const context = canvas.getContext('2d');
   context.textAlign = 'center';
-  context.shadowColor = '#e0c9a6';
-  context.shadowBlur = 28;
-  context.fillStyle = '#f4f1ea';
-  context.font = '500 168px Newsreader, Georgia, serif';
+  context.shadowBlur = 0;
+  context.fillStyle = '#161616';
+  context.font = '600 168px "IBM Plex Sans", Arial, sans-serif';
   context.fillText('JAWAD NAHEEN SHAMIM', 1024, 230);
-  context.shadowBlur = 12;
-  context.fillStyle = '#cfc6b3';
-  context.font = '500 64px "IBM Plex Mono", monospace';
+  context.fillStyle = '#575757';
+  context.font = '500 64px "IBM Plex Sans", Arial, sans-serif';
   context.fillText('DESIGN PORTFOLIO  ·  CPSC 581  ·  DRIVE TO EXPLORE', 1024, 380);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   const title = new THREE.Mesh(
     new THREE.PlaneGeometry(17, 4.25),
-    new THREE.MeshBasicMaterial({ map: texture, transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending }),
+    new THREE.MeshBasicMaterial({ map: texture, transparent: true, opacity: 0.8, depthWrite: false }),
   );
   title.rotation.x = -Math.PI / 2;
   title.position.set(0, 0.05, 3.2);
@@ -94,11 +92,11 @@ function buildWorld(THREE, { sections, controls, driveState, openArea, audio }) 
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.2;
+  renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = !LOW_POWER;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-  const hemiLight = new THREE.HemisphereLight(0xd6cdbd, 0x121210, 1.0);
+  const hemiLight = new THREE.HemisphereLight(0xffffff, 0xd8d6cf, 1.15);
   scene.add(hemiLight);
   const keyLight = new THREE.DirectionalLight(0xefe9dd, 1.3);
   keyLight.position.set(-14, 24, 13);
@@ -109,7 +107,7 @@ function buildWorld(THREE, { sections, controls, driveState, openArea, audio }) 
   Object.assign(keyLight.shadow.camera, { left: -48, right: 48, top: 48, bottom: -48, near: 1, far: 90 });
   keyLight.shadow.camera.updateProjectionMatrix();
   scene.add(keyLight);
-  const centerLight = new THREE.PointLight(0xbfae8e, 80, 120, 2);
+  const centerLight = new THREE.PointLight(0xffffff, 30, 120, 2);
   centerLight.position.set(0, 11, 0);
   scene.add(centerLight);
 
@@ -117,7 +115,7 @@ function buildWorld(THREE, { sections, controls, driveState, openArea, audio }) 
   // glow pool under the centerpiece.
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(260, 260),
-    new THREE.MeshStandardMaterial({ color: 0x17171a, roughness: 0.92, metalness: 0.08 }),
+    new THREE.MeshStandardMaterial({ color: 0xe6e5df, roughness: 0.95, metalness: 0 }),
   );
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = -0.06;
@@ -128,14 +126,14 @@ function buildWorld(THREE, { sections, controls, driveState, openArea, audio }) 
   for (const [ringRadius, opacity] of [[15, 0.32], [32.5, 0.22], [ARENA_RADIUS + 0.6, 0.5]]) {
     const ring = new THREE.Mesh(
       new THREE.RingGeometry(ringRadius - 0.09, ringRadius + 0.09, 160),
-      new THREE.MeshBasicMaterial({ color: 0xe0c9a6, transparent: true, opacity, depthWrite: false }),
+      new THREE.MeshBasicMaterial({ color: 0x1e40af, transparent: true, opacity: opacity * 0.7, depthWrite: false }),
     );
     ring.rotation.x = -Math.PI / 2;
     ring.position.y = 0.02;
     scene.add(ring);
   }
 
-  const grid = new THREE.GridHelper(260, 130, 0xbfae8e, 0x2c2b27);
+  const grid = new THREE.GridHelper(260, 130, 0xc4c3bc, 0xd3d2cb);
   grid.position.y = 0;
   (Array.isArray(grid.material) ? grid.material : [grid.material]).forEach((material) => {
     material.transparent = true;
@@ -165,6 +163,7 @@ function buildWorld(THREE, { sections, controls, driveState, openArea, audio }) 
   const starGeometry = new THREE.BufferGeometry();
   starGeometry.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
   const stars = new THREE.Points(starGeometry, new THREE.PointsMaterial({ color: 0xffffff, size: 1.3, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.8 }));
+  stars.visible = false;
   scene.add(stars);
   const sky = createSky(THREE, scene, { hemiLight, keyLight, stars, still: REDUCED_MOTION });
 

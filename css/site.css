@@ -336,15 +336,7 @@ figcaption b { color: var(--mark); font-weight: 500; }
 
 /* Supporting detail stays folded until wanted. */
 .case-process { border-top: 1px solid var(--rule-ink); }
-.case-process > summary {
-  display: flex; align-items: baseline; justify-content: space-between; gap: var(--s4);
-  padding: var(--s4) 0; cursor: pointer; list-style: none;
-  font: 400 1.125rem var(--serif);
-}
-.case-process > summary::-webkit-details-marker { display: none; }
-.case-process > summary::after { content: "Open +"; color: var(--ink-3); font: 400 var(--t-micro) var(--mono); }
-.case-process[open] > summary::after { content: "Close −"; }
-.case-process > summary:hover { color: var(--mark); }
+.case-process-title { padding: var(--s4) 0; font-weight: 600; font-size: 1.125rem; }
 .case-process-body { padding: 0 0 var(--s6); }
 .case-process-body h5 { font: 500 var(--t-small) var(--sans); }
 .case-limits { max-width: 52em; margin-top: var(--s5) !important; color: var(--ink-3); font-size: var(--t-small); line-height: 1.65; }
@@ -462,10 +454,8 @@ figcaption b { color: var(--mark); font-weight: 500; }
 .tool-col h4 { padding-bottom: var(--s3); border-bottom: 1px solid var(--rule-ink); color: var(--ink-3); font: 400 var(--t-micro) var(--mono); }
 .tool-col--drop h4 { color: var(--mark); }
 .tool-col ul { margin: 0; padding: 0; list-style: none; }
-.tool-col li { display: grid; grid-template-columns: 1.25em minmax(0, 13em) 1fr; gap: var(--s3); align-items: baseline; padding: var(--s3) 0; border-bottom: 1px solid var(--rule); }
+.tool-col li { display: grid; grid-template-columns: minmax(0, 13em) 1fr; gap: var(--s3); align-items: baseline; padding: var(--s3) 0; border-bottom: 1px solid var(--rule); }
 .tool-col li::before { color: var(--ink-3); font: 400 var(--t-small) var(--mono); }
-.tool-col--keep li::before { content: "+"; }
-.tool-col--drop li::before { content: "−"; color: var(--mark); }
 .tool-col b { font-weight: 500; font-size: var(--t-small); }
 .tool-col li span { color: var(--ink-2); font-size: var(--t-small); line-height: 1.55; }
 
@@ -610,8 +600,7 @@ figcaption b { color: var(--mark); font-weight: 500; }
   .story-media--pair { grid-template-columns: 1fr; }
   .story-media--stack .story-figure--narrow { width: 100%; }
   .approach-steps li { grid-column: 1 / -1; }
-  .tool-col li { grid-template-columns: 1.25em 1fr; }
-  .tool-col li span { grid-column: 2; }
+  .tool-col li { grid-template-columns: 1fr; }
   .skill-card h3, .skill-card p { grid-column: 1 / -1; }
   .education-stats { grid-template-columns: 1fr 1.6fr; }
   .section-footer { flex-direction: column; gap: var(--s1); }
@@ -648,7 +637,7 @@ figcaption b { color: var(--mark); font-weight: 500; }
 .classic-site ::selection, .content-view ::selection { background: #dbe4ff; color: var(--ink); }
 
 /* Headings carry weight instead of size. */
-:is(.classic-site, .content-view) :is(.section-heading h2, .subheading .sh-text, .case-study h3, .story-copy h4, .growth > h3, .reflection-block h3, .project-card h4, .learn-head h4, .principle-grid h4, .approach-steps h4, .timeline-row h3, .education-card h3, .portfolio-intro h1, .portfolio-toc a b, .latest-project-bottom h2, .case-process > summary, .tool-col b, .ts-copy h4, .ref-group h4, .contrib-list b) {
+:is(.classic-site, .content-view) :is(.section-heading h2, .subheading .sh-text, .case-study h3, .story-copy h4, .growth > h3, .reflection-block h3, .project-card h4, .learn-head h4, .principle-grid h4, .approach-steps h4, .timeline-row h3, .education-card h3, .portfolio-intro h1, .portfolio-toc a b, .latest-project-bottom h2, .tool-col b, .ts-copy h4, .ref-group h4, .contrib-list b) {
   font-weight: 600; letter-spacing: -.01em;
 }
 .section-heading h2, .portfolio-intro h1, .case-study h3 { letter-spacing: -.02em; }

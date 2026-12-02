@@ -3,18 +3,18 @@ const CYCLE_MS = 180000;
 const STOP_OFFSETS = [0, 0.28, 0.46, 0.5, 1];
 
 const NIGHT = {
-  stops: ['#050608', '#0c0f15', '#1b1f27', '#12151b', '#07080a'],
-  fog: '#14171d',
-  hemi: 1.0,
-  key: 1.3,
-  stars: 0.8,
+  stops: ['#d9dee6', '#e6e9ee', '#f3f3f0', '#eeeeea', '#e4e3dd'],
+  fog: '#e9e8e3',
+  hemi: 1.15,
+  key: 1.2,
+  stars: 0,
 };
 const DUSK = {
-  stops: ['#16171c', '#2e2a2a', '#7d5a46', '#352b27', '#0f0f10'],
-  fog: '#2a2523',
-  hemi: 1.35,
-  key: 1.65,
-  stars: 0.12,
+  stops: ['#dcdfe5', '#e8e9ec', '#f5f3ee', '#efede8', '#e5e3dc'],
+  fog: '#ebe9e3',
+  hemi: 1.25,
+  key: 1.35,
+  stars: 0,
 };
 
 const lerp = (a, b, t) => a + (b - a) * t;

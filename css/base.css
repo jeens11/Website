@@ -17,18 +17,20 @@
   --mark: #b23a1a;            /* pencil red: links, numerals, "mine" markers */
 
   /* Night (HUD) */
-  --night: #121210;
-  --night-panel: rgba(18, 18, 16, .9);
-  --night-ink: #f4f1ea;
-  --night-muted: #a8a397;
-  --night-rule: rgba(244, 241, 234, .18);
-  --night-mark: #e07a55;
+  /* World interface: the same paper, ink and accent as the pages. */
+  --night: #fbfbf9;
+  --night-panel: rgba(251, 251, 249, .96);
+  --night-ink: #161616;
+  --night-muted: #575757;
+  --night-rule: #d6d6d0;
+  --night-mark: #1e40af;
+  --night-body: #363636;
 
   /* Type */
-  --serif: "Newsreader", "Iowan Old Style", Georgia, serif;
   --sans: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
-  --mono: "IBM Plex Mono", "SFMono-Regular", Menlo, monospace;
-  --t-micro: .75rem;    /* 12: metadata */
+  --serif: var(--sans);
+  --mono: var(--sans);
+  --t-micro: .8125rem;  /* 13: metadata */
   --t-small: .875rem;   /* 14: captions, notes */
   --t-body: 1.0625rem;  /* 17: reading */
   --t-lead: 1.3125rem;  /* 21: lead paragraphs */

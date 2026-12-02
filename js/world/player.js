@@ -13,9 +13,9 @@ export function createPlayer(THREE, scene, driveState) {
   const chassis = new THREE.Group();
   car.add(chassis);
 
-  const body = new THREE.MeshStandardMaterial({ color: 0xefe9dd, emissive: 0x1c1b19, emissiveIntensity: 0.3, metalness: 0.55, roughness: 0.28 });
+  const body = new THREE.MeshStandardMaterial({ color: 0x23272f, emissive: 0x000000, emissiveIntensity: 0, metalness: 0.45, roughness: 0.35 });
   const white = new THREE.MeshStandardMaterial({ color: 0xf4f1ea, emissive: 0x1e1d1a, emissiveIntensity: 0.3, metalness: 0.3, roughness: 0.3 });
-  const cyan = new THREE.MeshStandardMaterial({ color: 0xe0c9a6, emissive: 0xe0c9a6, emissiveIntensity: 0.9, metalness: 0.2, roughness: 0.3 });
+  const cyan = new THREE.MeshStandardMaterial({ color: 0x1e40af, emissive: 0x1e40af, emissiveIntensity: 0.6, metalness: 0.2, roughness: 0.3 });
   const glass = new THREE.MeshStandardMaterial({ color: 0x15161a, metalness: 0.6, roughness: 0.15, emissive: 0x2a2620, emissiveIntensity: 0.5 });
   const tire = new THREE.MeshStandardMaterial({ color: 0x0b0b0c, roughness: 0.9 });
   const rim = new THREE.MeshStandardMaterial({ color: 0xd2cdc2, emissive: 0x37342d, emissiveIntensity: 0.4, metalness: 0.8, roughness: 0.25 });

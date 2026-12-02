@@ -19,8 +19,8 @@ export function makeLabelTexture(THREE, section, visited = false) {
   const context = canvas.getContext('2d');
   context.scale(2, 2);
   const gradient = context.createLinearGradient(0, 0, 960, 0);
-  gradient.addColorStop(0, 'rgba(20, 20, 18, .94)');
-  gradient.addColorStop(1, 'rgba(32, 31, 28, .94)');
+  gradient.addColorStop(0, 'rgba(251, 251, 249, .97)');
+  gradient.addColorStop(1, 'rgba(244, 244, 240, .97)');
   context.fillStyle = gradient;
   context.beginPath();
   context.roundRect(2, 2, 956, 166, 26);
@@ -35,17 +35,17 @@ export function makeLabelTexture(THREE, section, visited = false) {
   context.beginPath();
   context.roundRect(26, 34, 100, 102, 18);
   context.fill();
-  context.fillStyle = '#141412';
-  context.font = '500 54px "IBM Plex Mono", monospace';
+  context.fillStyle = '#ffffff';
+  context.font = '500 54px "IBM Plex Sans", Arial, sans-serif';
   context.textAlign = 'center';
   context.fillText(section.number, 76, 106);
   context.textAlign = 'left';
-  context.fillStyle = '#ffffff';
-  context.font = '500 64px Newsreader, Georgia, serif';
+  context.fillStyle = '#161616';
+  context.font = '600 64px "IBM Plex Sans", Arial, sans-serif';
   context.fillText(section.mapLabel, 156, 108);
   if (visited) {
     context.fillStyle = section.color;
-    context.font = '500 54px Newsreader, Georgia, serif';
+    context.font = '600 54px "IBM Plex Sans", Arial, sans-serif';
     context.textAlign = 'right';
     context.fillText('✓', 920, 106);
   }

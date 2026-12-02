@@ -241,7 +241,7 @@ export function createNavigation({ sections, controls, audio }) {
   function closePortfolioMenu() {
     portfolioNav.classList.remove('open');
     portfolioMenuButton.setAttribute('aria-expanded', 'false');
-    portfolioMenuButton.innerHTML = 'Menu <span aria-hidden="true">+</span>';
+    portfolioMenuButton.textContent = 'Menu';
   }
 
   function loadClassic() {
@@ -473,7 +473,7 @@ export function createNavigation({ sections, controls, audio }) {
   portfolioMenuButton.addEventListener('click', () => {
     const open = portfolioNav.classList.toggle('open');
     portfolioMenuButton.setAttribute('aria-expanded', String(open));
-    portfolioMenuButton.innerHTML = open ? 'Close <span aria-hidden="true">−</span>' : 'Menu <span aria-hidden="true">+</span>';
+    portfolioMenuButton.textContent = open ? 'Close' : 'Menu';
   });
   document.addEventListener('click', (event) => {
     if (!event.target.closest('.portfolio-header')) closePortfolioMenu();

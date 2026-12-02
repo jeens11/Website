@@ -7,7 +7,7 @@ function makeBoardTexture(THREE, section) {
   canvas.width = 1040;
   canvas.height = 200;
   const context = canvas.getContext('2d');
-  context.fillStyle = 'rgba(20, 20, 18, .95)';
+  context.fillStyle = 'rgba(251, 251, 249, .97)';
   context.beginPath();
   context.roundRect(6, 6, 1028, 188, 30);
   context.fill();
@@ -18,13 +18,13 @@ function makeBoardTexture(THREE, section) {
   context.beginPath();
   context.roundRect(28, 32, 136, 136, 20);
   context.fill();
-  context.fillStyle = '#141412';
-  context.font = '500 72px "IBM Plex Mono", monospace';
+  context.fillStyle = '#ffffff';
+  context.font = '500 72px "IBM Plex Sans", Arial, sans-serif';
   context.textAlign = 'center';
   context.fillText(section.number, 96, 126);
   context.textAlign = 'left';
-  context.fillStyle = '#ffffff';
-  context.font = '500 84px Newsreader, Georgia, serif';
+  context.fillStyle = '#161616';
+  context.font = '600 84px "IBM Plex Sans", Arial, sans-serif';
   context.fillText(section.mapLabel, 196, 130);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;

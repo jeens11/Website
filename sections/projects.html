@@ -109,8 +109,8 @@
     </li>
   </ol>
   <p class="case-takeaway"><b>What I carried forward</b> Animation can show a relationship, but people still need a short label to be sure what they are looking at.</p>
-  <details class="case-process">
-    <summary>How we chose the band (criteria comparison)</summary>
+  <section class="case-process">
+    <h4 class="case-process-title">How we chose the band (criteria comparison)</h4>
     <div class="case-process-body">
       <div class="table-scroll">
         <table class="compare-table">
@@ -124,9 +124,8 @@
           </tbody>
         </table>
       </div>
-      <p class="case-limits"><b>Known limits:</b> the Drifting / In sync state can flicker for a few seconds after two teammates join, labels can overlap when characters are dragged very close, and the app has not had a full accessibility review.</p>
     </div>
-  </details>
+  </section>
 </article>
 
 <!-- ============ PROJECT 02 ============ -->
@@ -137,7 +136,7 @@
       <h3>AirSculpt</h3>
       <p class="case-subtitle">Remote 3D sculpting, taught through movement.</p>
       <p class="case-description"><b>Design question:</b> how can an expert teach the <em>movement</em> behind a sculpting technique from a distance? AirSculpt turns a fingertip and a pinch into a live 3D demonstration. The learner sees a translucent ghost of the expert’s stroke, practises on their own clay, and gets feedback on where and how to correct it.</p>
-      <div class="case-meta" aria-label="Project technologies"><span>React + TypeScript</span><span>Three.js</span><span>MediaPipe hand tracking</span><span>Socket.IO</span></div>
+      <div class="case-meta" aria-label="Project technologies"><span>React and TypeScript</span><span>Three.js</span><span>MediaPipe hand tracking</span><span>Socket.IO</span></div>
       <div class="case-links"><a href="https://airsculpt.onrender.com" target="_blank" rel="noopener noreferrer">Try the prototype</a><a href="assets/airsculpt/process.pdf" target="_blank" rel="noopener noreferrer">Process report (PDF)</a></div>
     </div>
     <figure class="case-media"><video controls playsinline preload="none" poster="assets/airsculpt/studio.webp"><source src="assets/airsculpt/demo.mp4" type="video/mp4">Watch the <a href="assets/airsculpt/demo.mp4">AirSculpt demonstration video</a>.</video><figcaption>Final demo: an expert teaches, a novice sculpts on their own clay, and guidance stays attached to the 3D object.</figcaption></figure>
@@ -212,8 +211,8 @@
     </li>
   </ol>
   <p class="case-takeaway"><b>What I carried forward</b> Hand tracking made the lesson feel physical, but learners still needed feedback that said what to change and where.</p>
-  <details class="case-process" data-project-id="as-log">
-    <summary>Six-iteration log &amp; evaluation scope</summary>
+  <section class="case-process" data-project-id="as-log">
+    <h4 class="case-process-title">Six-iteration log</h4>
     <div class="case-process-body">
       <ol class="iteration-list">
         <li><span>It. 1</span><div><h5>Teaching loop</h5><p>Expert/novice roles, separate clay, webcam calibration, mouse fallback, streamed ghost.</p></div></li>
@@ -223,9 +222,8 @@
         <li><span>It. 5</span><div><h5>Visual hierarchy</h5><p>Floating panels over a full-bleed stage so the clay stays dominant.</p></div></li>
         <li><span>It. 6</span><div><h5>Whole class</h5><p>QR join, phone sculpting, live class wall.</p></div></li>
       </ol>
-      <p class="case-limits"><b>Evaluation scope:</b> prototype walkthroughs and heuristic inspection. Shape match is a geometric metric, so we don’t claim measured learning gains. Some process sketches were drawn afterwards to explain decisions. Session state is temporary.</p>
     </div>
-  </details>
+  </section>
 </article>
 
 <!-- ============ PROJECT 03 ============ -->
@@ -352,8 +350,8 @@
     </li>
   </ol>
   <p class="case-takeaway"><b>What I carried forward</b> At a shared table, feedback works best when it is short. The device should invite the last person for a few seconds and then let the meal carry on.</p>
-  <details class="case-process">
-    <summary>Scenario rules &amp; known limits</summary>
+  <section class="case-process">
+    <h4 class="case-process-title">Scenario rules</h4>
     <div class="case-process-body">
       <div class="table-scroll">
         <table class="compare-table">
@@ -369,9 +367,8 @@
           </tbody>
         </table>
       </div>
-      <p class="case-limits"><b>Known limits:</b> this is a breadboard prototype, so the coaster bodies aren’t built yet, and finger presses stand in for glasses. Light cups may not press a button, the clink sensor only sees a narrow cone above the centre, and 60-second seat memory can wait for someone who has left. The rules come from a paper walkthrough, not a user study; a real table test is the next step.</p>
     </div>
-  </details>
+  </section>
 </article>
 
 <!-- ============ GROWTH ============ -->
@@ -387,7 +384,7 @@
         <tr><th scope="row">Input</th><td>Tap and drag on screen</td><td>Embodied pointing and pinch, with a mouse fallback</td><td>Physical: glasses on button coasters, a TOAST button, a clink above an ultrasonic sensor</td></tr>
         <tr><th scope="row">Choosing ideas</th><td>Criteria table across four directions</td><td>Concept matrix that also weighs hardware and access</td><td>Seven meal moments, compared on group action, clarity and buildability</td></tr>
         <tr><th scope="row">Measuring</th><td>A similarity % made meaningful with trait tags</td><td>Replaced a misleading global score with a task-specific one</td><td>A shared “2 of 4 raised” count instead of anything about one person</td></tr>
-        <tr><th scope="row">Evaluation</th><td>Team walkthroughs and a heuristic review</td><td>Task analysis, heuristic inspection, six tagged iterations</td><td>Scenario walkthroughs of awkward cases, with a table test still to do</td></tr>
+        <tr><th scope="row">Evaluation</th><td>Team walkthroughs and a heuristic review</td><td>Task analysis, heuristic inspection, six tagged iterations</td><td>Scenario walkthroughs of awkward cases</td></tr>
         <tr><th scope="row">Theory I leaned on</th><td>Proxemics, visibility of system status</td><td>Feedforward, Norman’s gulfs of execution and evaluation</td><td>Calm technology, F-formations, human-food interaction</td></tr>
         <tr><th scope="row">Scale</th><td>One person exploring a team</td><td>One expert teaching a whole class</td><td>Two to four people sharing one moment at a table</td></tr>
       </tbody>
@@ -403,7 +400,6 @@
     <p>Before this course I made design decisions by instinct. Now I can name what I am doing and why, and I can show the evidence for it.</p>
     <p>My role on all three projects was the same: I drew the sketches, worked through the design decisions and wrote up the process. Doing that three times changed what I sketch. In Project 03 I also sketched the options we rejected, like the light sensor and the loud alarm, and those sketches ended up explaining each change better than the text did.</p>
     <p>I also learned to distrust my own measures. The 97% score in AirSculpt looked like success but measured the wrong thing, and the “% alike” label in Four-Part Harmony meant nothing to people. I now ask what a number is actually telling the user before I show it.</p>
-    <p>The biggest gap in my work is evaluation. All three projects were checked with walkthroughs and heuristic reviews, not with real users. If I continued Toast Conductor, the next step would be testing it at a real dinner table.</p>
   </div>
 </section>
 
@@ -413,8 +409,8 @@
   <div class="project-cards">
     <article class="project-card"><p class="tag">Python · scikit-learn · XGBoost · SHAP · Power BI</p><h4>Power Plant Output Prediction</h4><p>Compared regression models on six years of combined-cycle plant data, then used feature importance and SHAP to explain which conditions drive output.</p><strong class="metric">9,568 observations · 92.9% variance explained</strong></article>
     <article class="project-card"><p class="tag">Python · SQL · MySQL · Power BI · DAX</p><h4>Retail Banking Churn &amp; Deposit Risk</h4><p>Validated a 10,000-customer database and segmented churn. One-product holders churned at 27.7%, versus 7.6% for two-product holders.</p><strong class="metric">$168.4M deposit exposure · 1,792 high-risk customers</strong></article>
-    <article class="project-card"><p class="tag">Python · SQL · MySQL · Power BI · DAX</p><h4>Card Spend &amp; Category Segmentation</h4><p>Profiled 1.29 million transactions and segmented spending. Just 0.58% of transactions made up 4.37% of fraud-exposed dollar volume.</p><strong class="metric">1.29M+ transactions · $91.2M spend</strong></article>
-    <article class="project-card"><p class="tag">Node.js · Express · JavaScript · MySQL</p><h4>HistoraDB</h4><p>Designed a relational platform for historical figures and built tested endpoints for search, filtering, CRUD, authentication, and admin.</p><strong class="metric">12-table schema · 50+ endpoints · &lt;100ms P95</strong></article>
+    <article class="project-card"><p class="tag">Python · SQL · MySQL · Power BI · DAX</p><h4>Card Spend &amp; Category Segmentation</h4><p>Profiled 1.29 million transactions and segmented spending. Just 0.58% of transactions made up 4.37% of fraud-exposed dollar volume.</p><strong class="metric">Over 1.29M transactions · $91.2M spend</strong></article>
+    <article class="project-card"><p class="tag">Node.js · Express · JavaScript · MySQL</p><h4>HistoraDB</h4><p>Designed a relational platform for historical figures and built tested endpoints for search, filtering, CRUD, authentication, and admin.</p><strong class="metric">12-table schema · over 50 endpoints · &lt;100ms P95</strong></article>
   </div>
 </section>
 <footer class="section-footer"><span>Sketch · compare · prototype · evaluate · refine</span><a href="#skills" data-area="skills">Next section: 02 · Skills</a></footer>
