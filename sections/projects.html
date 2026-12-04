@@ -136,8 +136,8 @@
     <div>
       <div class="case-label"><span>Project 02 · CPSC 581 Group Project 2</span></div>
       <h3>AirSculpt</h3>
-      <p class="case-subtitle">Remote 3D sculpting, taught through movement.</p>
-      <p class="case-description"><b>Design question:</b> how can an expert teach the <em>movement</em> behind a sculpting technique from a distance? AirSculpt turns a fingertip and a pinch into a live 3D demonstration. The learner sees a translucent ghost of the expert’s stroke, practises on their own clay, and gets feedback on where and how to correct it.</p>
+      <p class="case-subtitle">Remote 3D CAD sculpting, taught through movement.</p>
+      <p class="case-description"><b>Design question:</b> how can an expert in 3D digital sculpting (the kind of skill used in CAD tools like Blender) teach the <em>movement</em> behind a technique to a novice, live and from a distance? AirSculpt turns a fingertip and a pinch into a live 3D demonstration. The novice sees a translucent ghost of the expert’s stroke, practises on their own virtual clay, and gets feedback on where and how to correct it.</p>
       <div class="case-meta" aria-label="Project technologies"><span>React and TypeScript</span><span>Three.js</span><span>MediaPipe hand tracking</span><span>Socket.IO</span></div>
       <div class="case-links"><a href="https://airsculpt.onrender.com" target="_blank" rel="noopener noreferrer">Try the prototype</a><a href="assets/airsculpt/process.pdf" target="_blank" rel="noopener noreferrer">Process report (PDF)</a></div>
     </div>
@@ -145,7 +145,7 @@
   </div>
 
   <dl class="glance" aria-label="At a glance">
-    <div><dt>The problem</dt><dd>Teach the hand movement behind a sculpting technique when the expert and the learner are in different places.</dd></div>
+    <div><dt>The problem</dt><dd>Help an expert share 3D CAD sculpting expertise with a remote novice, in real time, through embodied input and output instead of video calls or screen sharing.</dd></div>
     <div><dt>What we built</dt><dd>A webcam sculpting studio where the learner follows a ghost of the expert’s stroke, gets push and pull feedback, and can join a whole-class session by QR code.</dd></div>
     <div><dt>Evidence</dt><dd><a href="#as-step-1" data-project="as-step-1">Sketches</a>, iteration screenshots, the demo video, the <a href="assets/airsculpt/process.pdf" target="_blank" rel="noopener noreferrer">process report</a> and the <a href="https://airsculpt.onrender.com" target="_blank" rel="noopener noreferrer">live prototype</a>.</dd></div>
   </dl>
@@ -310,7 +310,7 @@
         <h4>Make the group visible</h4>
         <p>The breadboard runs a program with six states (see the diagram). A toast starts from the TOAST button, or on its own when two people lift their glasses within 1.5 seconds. It fizzles after 20 seconds if not everyone joins. A 74HC595 shift register drives eight LEDs (four coaster lights and a four-step meter) from three pins, freeing the rest for the LCD, buttons and sensor.</p>
         <p>The LCD only ever shows progress for the whole group, such as “2 of 4 raised”, “One more glass…” and finally “CHEERS!”.</p>
-        <p class="lens"><b>Lens</b>In Houde and Hill’s (1997) terms this is an <cite>implementation</cite> prototype. We pressed the buttons with our fingers in place of glasses, a Wizard-of-Oz shortcut, so we could test the timing before building the coasters.</p>
+        <p class="lens"><b>Lens</b>In Houde and Hill’s (1997) terms this is an <cite>implementation</cite> prototype. We pressed the buttons with our fingers in place of glasses, a Wizard-of-Oz shortcut. The coasters stayed at the sketch stage, and the breadboard prototype tested the timing and feedback.</p>
       </div>
       <div class="story-media">
         <figure class="diagram">
