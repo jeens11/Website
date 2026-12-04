@@ -407,8 +407,8 @@ export function createNavigation({ sections, controls, audio }) {
     marker.type = 'button';
     marker.className = 'map-marker';
     marker.dataset.area = section.id;
-    marker.textContent = section.number;
-    marker.setAttribute('aria-label', `Open ${section.label}`);
+    marker.innerHTML = `<span class="mm-num">${section.number}</span><span class="mm-name" aria-hidden="true">${section.label}</span>`;
+    marker.setAttribute('aria-label', `Drive to ${section.label}`);
     marker.title = `${section.number} · ${section.label}`;
     marker.dataset.name = section.label;
     document.getElementById('mapMarkers').append(marker);

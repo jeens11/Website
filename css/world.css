@@ -338,3 +338,47 @@ body.has-driven .hero { opacity: 0; visibility: hidden; transition: opacity .5s 
 .intro-choice--primary { border-color: #2f4734; background: #2f4734; }
 .intro-choice--primary:hover, .intro-choice--primary:focus-visible { border-color: #1d6b74; background: #1d6b74; }
 .intro-direct a { text-decoration-color: #1d6b74; }
+
+/* ---------- Park map: larger, square, every stop named ---------- */
+.map-widget {
+  width: 236px; height: 236px;
+  border: 3px solid #3a2d20; border-radius: 10px;
+  background: #9fb08a;
+  box-shadow: 0 6px 22px rgba(20, 24, 20, .28);
+}
+#miniMap { border-radius: 7px; }
+.map-caption {
+  top: -34px; right: -3px; padding: 3px 10px;
+  border: 0; border-radius: 6px 6px 0 0;
+  background: #3a2d20; color: #f6efdf;
+  font: 500 12px/1.5 var(--sans, "IBM Plex Sans", sans-serif); letter-spacing: .01em; text-transform: none;
+}
+.map-marker {
+  width: 22px; height: 22px;
+  border: 2px solid #fbf6ea; border-radius: 50%;
+  background: var(--accent); color: #18211d;
+  font: 600 10px/1 var(--mono);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .35);
+}
+.map-marker::after { content: none; }
+.map-marker .mm-name {
+  position: absolute; left: 50%; top: calc(100% + 3px);
+  padding: 1px 6px; transform: translateX(-50%);
+  border-radius: 4px; background: rgba(251, 246, 234, .92); color: #18211d;
+  font: 600 11px/1.4 var(--sans, "IBM Plex Sans", sans-serif); white-space: nowrap; pointer-events: none;
+}
+.map-marker[data-side="above"] .mm-name { top: auto; bottom: calc(100% + 3px); }
+.map-marker.visited { background: var(--accent); }
+.map-marker.visited .mm-num { font-size: 0; }
+.map-marker.visited .mm-num::before { content: "✓"; font-size: 12px; }
+.map-marker:hover, .map-marker:focus-visible, .map-marker.active { background: var(--accent); color: #18211d; transform: translate(-50%, -50%) scale(1.18); }
+.map-marker:hover .mm-name, .map-marker:focus-visible .mm-name, .map-marker.active .mm-name { background: #18211d; color: #fbf6ea; }
+.map-marker:focus-visible { outline: 2px solid #18211d; outline-offset: 2px; }
+@media (max-width: 600px), (pointer: coarse) {
+  .map-widget { width: 128px; height: 128px; right: 10px; bottom: 14px; border-width: 2px; }
+  .map-marker { width: 20px; height: 20px; font-size: 9px; }
+  .map-marker .mm-name { display: none; }
+}
+@media (max-width: 380px) {
+  .map-widget { width: 112px; height: 112px; }
+}

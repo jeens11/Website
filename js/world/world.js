@@ -1,4 +1,4 @@
-import { createDestinations, makeLabelTexture } from './destinations.js';
+import { createDestinations, makeLabelTexture, makeMarkerTexture } from './destinations.js';
 import { createMiniMap } from './minimap.js';
 import { createCameraRig } from './camera-rig.js';
 import { createPlayer } from './player.js';
@@ -33,6 +33,7 @@ export async function startWorld({ sections, controls, driveState, openArea, aud
     Promise.all([
       document.fonts?.load('600 62px "IBM Plex Sans"'),
       document.fonts?.load('500 34px "IBM Plex Sans"'),
+      document.fonts?.load('700 76px Alegreya'),
     ]).catch(() => {}),
   ]);
   onProgress?.('Building the world…');
@@ -104,7 +105,7 @@ function buildWorld(THREE, { sections, controls, driveState, openArea, audio }) 
   const contentView = document.getElementById('contentView');
   const mapCanvas = document.getElementById('miniMap');
   const mapMarkers = document.getElementById('mapMarkers');
-  const drawMiniMap = createMiniMap(mapCanvas, mapMarkers, gates, player, ARENA_RADIUS + 3);
+  const drawMiniMap = createMiniMap(mapCanvas, mapMarkers, gates, player, LAYOUT.gate + 7);
   const prompt = document.getElementById('proximityPrompt');
   const promptTitle = document.getElementById('promptTitle');
   const promptDistance = document.getElementById('promptDistance');
@@ -149,6 +150,9 @@ function buildWorld(THREE, { sections, controls, driveState, openArea, audio }) 
     gate.label.material.map.dispose();
     gate.label.material.map = makeLabelTexture(THREE, gate.section, true);
     gate.label.material.needsUpdate = true;
+    gate.marker.material.map.dispose();
+    gate.marker.material.map = makeMarkerTexture(THREE, gate.section, true);
+    gate.marker.material.needsUpdate = true;
     mapMarkers.querySelector(`[data-area="${CSS.escape(id)}"]`)?.classList.add('visited');
     const count = gates.filter((item) => item.visited).length;
     worldProgressCount.textContent = `${count}/${gates.length}`;
@@ -404,6 +408,14 @@ function buildWorld(THREE, { sections, controls, driveState, openArea, audio }) 
       const near = gate.pos.distanceTo(player.car.position) < INTERACTION_RANGE;
       gate.nearRing.material.opacity += ((near ? 0.95 : gate.visited ? 0.2 : 0.35) - gate.nearRing.material.opacity) * Math.min(1, delta * 6);
       if (!REDUCED_MOTION) gate.flag.rotation.y = Math.sin(now * 0.0012 + gate.phase) * 0.12;
+      // Floating names: a steady screen size, fading out once you have arrived
+      // so they never cover the building you came to see.
+      const distance = gate.pos.distanceTo(camera.position);
+      const height = (TOUCH ? 0.085 : 0.07) * Math.max(0.85, Math.min(1, 50 / distance));
+      gate.marker.scale.set(height * 3.2, height, 1);
+      const fade = Math.min(1, Math.max(0, (gate.pos.distanceTo(player.car.position) - 7) / 8));
+      gate.marker.material.opacity = orbiting ? 1 : fade;
+      gate.marker.visible = gate.marker.material.opacity > 0.02;
     });
 
     nearBillboard = null;
@@ -419,7 +431,7 @@ function buildWorld(THREE, { sections, controls, driveState, openArea, audio }) 
     });
 
     showNearest(nearest, nearestDistance, now);
-    drawMiniMap({ nearestIndex: nearest, near: nearEnough });
+    drawMiniMap({ nearestIndex: nearest, near: nearEnough, target: autopilot.target });
 
     // Audio cues
     if (movement.boosting && !wasBoosting) audio?.play('boost');
@@ -460,7 +472,7 @@ function buildWorld(THREE, { sections, controls, driveState, openArea, audio }) 
   function offerTips(now, state, movement, nearestDistance) {
     if (autopilot.target) return;
     if (!driveState.moved && now - startedAt > 9000) {
-      tips.offer('autodrive', `Not sure where to go? ${TOUCH ? 'Tap' : 'Click'} a number on the map and the car drives itself there.`);
+      tips.offer('autodrive', `Not sure where to go? ${TOUCH ? 'Tap' : 'Click'} a stop on the map and the car drives itself there.`);
     }
     const speed = Math.abs(state.speed);
     if (speed > 9 && !movement.drifting && !movement.boosting) {
@@ -487,7 +499,7 @@ function buildWorld(THREE, { sections, controls, driveState, openArea, audio }) 
       tips.offer('numbers', 'Press <kbd>1</kbd> to <kbd>6</kbd> to jump straight to a section.');
     }
     if (visitedCount >= 1) {
-      tips.offer('autodrive', `${TOUCH ? 'Tap' : 'Click'} a number on the map and the car drives you there.`);
+      tips.offer('autodrive', `${TOUCH ? 'Tap' : 'Click'} a stop on the map and the car drives you there.`);
     }
   }
 

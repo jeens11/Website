@@ -31,48 +31,118 @@ const BOARDS = [
     lines: ['Kept: sketching, criteria tables', 'Kept: scenario walkthroughs', 'Kept: Wizard-of-Oz, peer critique', 'Dropped: global scores', 'Dropped: sensors that guess', 'Dropped: alarms and blame'],
   },
 ];
-const WIDTH = 3.4;
-const HEIGHT = 2.125;
+const WIDTH = 3.6;
+const HEIGHT = 2.7;
+const TEX_W = 1024;
+const TEX_H = 768;
+const HEADER = 150;
+const FOOTER = 88;
 
-function makeCaptionTexture(THREE, board, color) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 1024;
-  canvas.height = 200;
-  const context = canvas.getContext('2d');
-  context.fillStyle = '#fbfbf9';
-  context.fillRect(0, 0, 1024, 200);
-  context.fillStyle = color;
-  context.fillRect(0, 0, 16, 200);
-  context.fillStyle = '#161616';
-  context.font = '600 72px "IBM Plex Sans", Arial, sans-serif';
-  context.fillText(board.title, 52, 104);
-  context.fillStyle = '#575757';
-  context.font = '500 38px "IBM Plex Sans", Arial, sans-serif';
-  context.fillText(`${board.subtitle}  ·  Press E to open`, 54, 164);
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
+function roundRect(context, x, y, w, h, r) {
+  context.beginPath();
+  context.moveTo(x + r, y);
+  context.arcTo(x + w, y, x + w, y + h, r);
+  context.arcTo(x + w, y + h, x, y + h, r);
+  context.arcTo(x, y + h, x, y, r);
+  context.arcTo(x, y, x + w, y, r);
+  context.closePath();
 }
 
-function makeTextTexture(THREE, board) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 1024;
-  canvas.height = 640;
-  const context = canvas.getContext('2d');
-  context.fillStyle = '#fbfbf9';
-  context.fillRect(0, 0, 1024, 640);
-  context.fillStyle = '#1e40af';
+/**
+ * One painted board in the style of a park interpretive sign: a dark timber
+ * header with the title, the picture or text in the middle, and a footer that
+ * says how to open it. `image` is drawn once it has loaded.
+ */
+function paintBoard(context, board, color, image = null) {
+  context.fillStyle = '#efe6d2';
+  context.fillRect(0, 0, TEX_W, TEX_H);
+  // Header.
+  context.fillStyle = '#2f3d33';
+  context.fillRect(0, 0, TEX_W, HEADER);
+  context.fillStyle = color;
+  context.fillRect(0, HEADER - 10, TEX_W, 10);
+  context.fillStyle = '#e9dcc0';
+  context.font = '500 30px "IBM Plex Sans", Arial, sans-serif';
+  context.fillText(`${board.subtitle}  ·  ${board.kind}`.toUpperCase(), 48, 52);
+  context.fillStyle = '#fbf6ea';
+  context.font = '700 66px Alegreya, Georgia, serif';
+  context.fillText(board.title, 46, 118);
+
+  const top = HEADER + 26;
+  const bottom = TEX_H - FOOTER - 22;
+  if (board.image) {
+    const boxW = TEX_W - 80;
+    const boxH = bottom - top;
+    context.fillStyle = '#d9cdb4';
+    context.fillRect(40, top, boxW, boxH);
+    if (image) {
+      // Cover-fit inside the frame.
+      const scale = Math.max(boxW / image.width, boxH / image.height);
+      const w = image.width * scale;
+      const h = image.height * scale;
+      context.save();
+      context.beginPath();
+      context.rect(40, top, boxW, boxH);
+      context.clip();
+      context.drawImage(image, 40 + (boxW - w) / 2, top + (boxH - h) / 2, w, h);
+      context.restore();
+    }
+    context.strokeStyle = '#5b4632';
+    context.lineWidth = 4;
+    context.strokeRect(40, top, boxW, boxH);
+  } else {
+    context.fillStyle = '#2f3d33';
+    context.font = '600 44px Alegreya, Georgia, serif';
+    context.fillText(board.heading, 56, top + 50);
+    const lineHeight = Math.min(58, (bottom - top - 90) / board.lines.length);
+    context.font = '500 34px "IBM Plex Sans", Arial, sans-serif';
+    board.lines.forEach((line, index) => {
+      const y = top + 112 + index * lineHeight;
+      context.fillStyle = color;
+      context.beginPath();
+      context.arc(68, y - 11, 7, 0, Math.PI * 2);
+      context.fill();
+      context.fillStyle = '#2c2a26';
+      context.fillText(line, 92, y);
+    });
+  }
+
+  // Footer: how to open it.
+  context.fillStyle = '#ddd0b5';
+  context.fillRect(0, TEX_H - FOOTER, TEX_W, FOOTER);
+  context.fillStyle = '#2f3d33';
+  roundRect(context, 46, TEX_H - FOOTER + 20, 48, 48, 8);
+  context.fill();
+  context.fillStyle = '#fbf6ea';
   context.font = '600 30px "IBM Plex Sans", Arial, sans-serif';
-  context.fillText(board.kind.charAt(0).toUpperCase() + board.kind.slice(1), 64, 84);
-  context.fillStyle = '#161616';
-  context.font = '600 50px "IBM Plex Sans", Arial, sans-serif';
-  context.fillText(board.heading, 64, 150);
-  const lineHeight = Math.min(62, 400 / board.lines.length);
-  context.font = '500 36px "IBM Plex Sans", Arial, sans-serif';
-  context.fillStyle = '#363636';
-  board.lines.forEach((line, index) => context.fillText(line, 64, 246 + index * lineHeight));
+  context.textAlign = 'center';
+  context.fillText('E', 70, TEX_H - FOOTER + 55);
+  context.textAlign = 'left';
+  context.fillStyle = '#2f3d33';
+  context.font = '500 32px "IBM Plex Sans", Arial, sans-serif';
+  context.fillText('Press E or click to open', 112, TEX_H - FOOTER + 55);
+  // A thin border, like the routed edge of a timber sign.
+  context.strokeStyle = '#3a2d20';
+  context.lineWidth = 10;
+  context.strokeRect(5, 5, TEX_W - 10, TEX_H - 10);
+}
+
+function makeBoardTexture(THREE, board, color, anisotropy, loader) {
+  const canvas = document.createElement('canvas');
+  canvas.width = TEX_W;
+  canvas.height = TEX_H;
+  const context = canvas.getContext('2d');
+  paintBoard(context, board, color);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = anisotropy;
+  if (board.image) {
+    loader.load(board.image, (loaded) => {
+      paintBoard(context, board, color, loaded.image);
+      texture.needsUpdate = true;
+      loaded.dispose();
+    });
+  }
   return texture;
 }
 
@@ -119,53 +189,39 @@ export function createBillboards(THREE, scene, gates, { anisotropy = 1 } = {}) {
     group.rotation.y = facing;
     scene.add(group);
 
-    const screenMaterial = new THREE.MeshBasicMaterial({ color: 0xe9e7e1 });
-    const screen = new THREE.Mesh(new THREE.PlaneGeometry(WIDTH, HEIGHT), screenMaterial);
-    if (board.image) {
-      loader.load(board.image, (texture) => {
-        texture.colorSpace = THREE.SRGBColorSpace;
-        texture.anisotropy = anisotropy;
-        const aspect = texture.image.width / texture.image.height;
-        if (aspect > WIDTH / HEIGHT) screen.scale.y = WIDTH / aspect / HEIGHT;
-        else screen.scale.x = HEIGHT * aspect / WIDTH;
-        screenMaterial.map = texture;
-        screenMaterial.color.set(0xffffff);
-        screenMaterial.needsUpdate = true;
-      });
-    } else {
-      const texture = makeTextTexture(THREE, board);
-      texture.anisotropy = anisotropy;
-      screenMaterial.map = texture;
-      screenMaterial.color.set(0xffffff);
-    }
-
-    // A low, slightly tilted exhibition panel on a steel frame.
-    const panelY = 1.75;
-    const frame = new THREE.Mesh(new THREE.BoxGeometry(WIDTH + 0.2, HEIGHT + 0.2, 0.1), m.steel);
-    frame.position.y = panelY;
-    frame.rotation.x = -0.12;
-    frame.castShadow = true;
-    group.add(frame);
-    screen.position.set(0, panelY, 0.06);
-    screen.rotation.x = -0.12;
+    // A timber trail kiosk: two log posts, a framed board and a small shingled roof.
+    const boardY = 1.9;
+    const screen = new THREE.Mesh(
+      new THREE.PlaneGeometry(WIDTH, HEIGHT),
+      new THREE.MeshBasicMaterial({ map: makeBoardTexture(THREE, board, color, anisotropy, loader) }),
+    );
+    screen.position.set(0, boardY, 0.09);
     group.add(screen);
-    for (const postX of [-WIDTH / 2 + 0.3, WIDTH / 2 - 0.3]) {
-      const post = new THREE.Mesh(new THREE.BoxGeometry(0.08, panelY, 0.08), m.steel);
-      post.position.set(postX, panelY / 2, -0.06);
+    const backing = new THREE.Mesh(new THREE.BoxGeometry(WIDTH + 0.34, HEIGHT + 0.34, 0.14), m.timberDark);
+    backing.position.set(0, boardY, 0);
+    backing.castShadow = true;
+    group.add(backing);
+    const postGeometry = new THREE.CylinderGeometry(0.13, 0.15, boardY + HEIGHT / 2 + 0.75, 10);
+    for (const postX of [-WIDTH / 2 - 0.3, WIDTH / 2 + 0.3]) {
+      const post = new THREE.Mesh(postGeometry, m.bark);
+      post.position.set(postX, (boardY + HEIGHT / 2 + 0.75) / 2, 0);
       post.castShadow = true;
       group.add(post);
     }
-    const caption = new THREE.Mesh(
-      new THREE.PlaneGeometry(WIDTH, WIDTH * 200 / 1024),
-      new THREE.MeshBasicMaterial({ map: makeCaptionTexture(THREE, board, color) }),
-    );
-    caption.position.set(0, 0.38, 0.05);
-    group.add(caption);
-    // A thin strip in the section colour that lifts when you are close enough to open the panel.
-    const edge = new THREE.Mesh(new THREE.BoxGeometry(WIDTH + 0.2, 0.05, 0.12), new THREE.MeshBasicMaterial({ color: gate.color }));
-    edge.position.y = panelY + HEIGHT / 2 + 0.16;
+    const roofY = boardY + HEIGHT / 2 + 0.78;
+    for (const tilt of [-1, 1]) {
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(WIDTH + 1.1, 0.08, 0.72), m.roofTile);
+      slab.position.set(0, roofY + 0.14, tilt * 0.3);
+      slab.rotation.x = tilt * 0.42;
+      slab.castShadow = true;
+      group.add(slab);
+    }
+    // A ridge cap in the section colour that lifts when you are close enough to open the board.
+    const edge = new THREE.Mesh(new THREE.BoxGeometry(WIDTH + 1.14, 0.08, 0.1), new THREE.MeshBasicMaterial({ color: gate.color }));
+    edge.position.y = roofY + 0.3;
     group.add(edge);
-    colliders.push({ type: 'box', x, z, hw: WIDTH / 2 + 0.1, hd: 0.3, rot: facing });
+    const caption = backing;
+    colliders.push({ type: 'box', x, z, hw: WIDTH / 2 + 0.45, hd: 0.35, rot: facing });
 
     return [{ ...board, section: board.gate, group, hitboxes: [screen, caption], pos: new THREE.Vector3(x, 0, z), spot: null, edge }];
   });

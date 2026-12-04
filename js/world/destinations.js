@@ -10,25 +10,82 @@ export function makeLabelTexture(THREE, section, visited = false) {
   canvas.width = 1024;
   canvas.height = 256;
   const context = canvas.getContext('2d');
-  context.fillStyle = '#fbfbf9';
+  // Routed brown park sign, matching the direction signs on the roundabout.
+  context.fillStyle = '#5a3f2a';
   context.fillRect(0, 0, 1024, 256);
+  context.strokeStyle = '#e9dcc0';
+  context.lineWidth = 8;
+  context.strokeRect(18, 18, 988, 220);
   context.fillStyle = section.color;
-  context.fillRect(0, 0, 24, 256);
-  context.fillStyle = '#575757';
-  context.font = '500 64px "IBM Plex Sans", Arial, sans-serif';
-  context.fillText(section.number, 64, 150);
-  context.fillStyle = '#161616';
-  context.font = '600 88px "IBM Plex Sans", Arial, sans-serif';
-  context.fillText(section.label, 190, 156);
+  context.beginPath();
+  context.arc(124, 128, 64, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = '#18211d';
+  context.font = '600 58px "IBM Plex Sans", Arial, sans-serif';
+  context.textAlign = 'center';
+  context.fillText(section.number, 124, 149);
+  context.textAlign = 'left';
+  context.fillStyle = '#f6efdf';
+  context.font = '700 118px Alegreya, Georgia, serif';
+  context.fillText(section.label, 226, 166);
   if (visited) {
-    context.fillStyle = '#1e40af';
-    context.font = '600 72px "IBM Plex Sans", Arial, sans-serif';
+    context.fillStyle = section.color;
+    context.font = '600 80px "IBM Plex Sans", Arial, sans-serif';
     context.textAlign = 'right';
-    context.fillText('✓', 980, 150);
+    context.fillText('✓', 970, 158);
   }
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
+  return texture;
+}
+
+/**
+ * The floating place name above a destination: a coloured pin with the number,
+ * the name in large type, and a tick once visited. Drawn as a sprite so it
+ * always faces the camera and stays a readable size from anywhere in the world.
+ */
+export function makeMarkerTexture(THREE, section, visited = false) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 640;
+  canvas.height = 200;
+  const context = canvas.getContext('2d');
+  context.font = '700 76px Alegreya, Georgia, serif';
+  const nameWidth = context.measureText(section.label).width;
+  const width = Math.min(620, 150 + nameWidth + (visited ? 70 : 34));
+  const left = (640 - width) / 2;
+  // Plate with a little pointer underneath.
+  context.fillStyle = 'rgba(28, 38, 32, .9)';
+  context.beginPath();
+  context.moveTo(left + 24, 10);
+  context.arcTo(left + width, 10, left + width, 150, 24);
+  context.arcTo(left + width, 150, left, 150, 24);
+  context.lineTo(336, 150);
+  context.lineTo(320, 178);
+  context.lineTo(304, 150);
+  context.arcTo(left, 150, left, 10, 24);
+  context.arcTo(left, 10, left + width, 10, 24);
+  context.closePath();
+  context.fill();
+  context.fillStyle = section.color;
+  context.beginPath();
+  context.arc(left + 72, 80, 46, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = '#18211d';
+  context.font = '600 44px "IBM Plex Sans", Arial, sans-serif';
+  context.textAlign = 'center';
+  context.fillText(section.number, left + 72, 96);
+  context.textAlign = 'left';
+  context.fillStyle = '#fbf6ea';
+  context.font = '700 76px Alegreya, Georgia, serif';
+  context.fillText(section.label, left + 136, 106);
+  if (visited) {
+    context.fillStyle = section.color;
+    context.font = '600 56px "IBM Plex Sans", Arial, sans-serif';
+    context.fillText('✓', left + 136 + nameWidth + 18, 102);
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
   return texture;
 }
 
@@ -94,6 +151,19 @@ export function createDestinations(THREE, scene, sections) {
     flag.position.set(4.52, 8.35, -1.2);
     group.add(flag);
 
+    // Floating name above the landmark, readable from anywhere in the world.
+    const marker = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: makeMarkerTexture(THREE, section),
+      depthTest: false,
+      depthWrite: false,
+      transparent: true,
+      sizeAttenuation: false,
+    }));
+    marker.center.set(0.5, 0.05);
+    marker.renderOrder = 10;
+    marker.position.set(x, 12.5, z);
+    scene.add(marker);
+
     // The landmark sits behind the forecourt.
     const landmark = buildLandmark(THREE, section.landmark);
     landmark.group.position.set(0, 0, -8.2);
@@ -127,6 +197,7 @@ export function createDestinations(THREE, scene, sections) {
       angle,
       phase: index * 0.8,
       label,
+      marker,
       flag,
       nearRing,
       visited: false,

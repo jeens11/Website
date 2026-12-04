@@ -160,22 +160,31 @@ function ringPoints(radius, count = 160) {
 }
 
 function makeSignTexture(THREE, section) {
+  // Brown park sign with routed cream lettering, the number in the section colour.
   const canvas = document.createElement('canvas');
-  canvas.width = 640;
-  canvas.height = 160;
+  canvas.width = 800;
+  canvas.height = 200;
   const context = canvas.getContext('2d');
-  context.fillStyle = '#fbfbf9';
-  context.fillRect(0, 0, 640, 160);
+  context.fillStyle = '#5a3f2a';
+  context.fillRect(0, 0, 800, 200);
+  context.strokeStyle = '#e9dcc0';
+  context.lineWidth = 6;
+  context.strokeRect(14, 14, 772, 172);
   context.fillStyle = section.color;
-  context.fillRect(0, 0, 18, 160);
-  context.fillStyle = '#575757';
-  context.font = '500 40px "IBM Plex Sans", Arial, sans-serif';
-  context.fillText(section.number, 44, 98);
-  context.fillStyle = '#161616';
-  context.font = '600 56px "IBM Plex Sans", Arial, sans-serif';
-  context.fillText(section.label, 120, 100);
+  context.beginPath();
+  context.arc(96, 100, 50, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = '#18211d';
+  context.font = '600 46px "IBM Plex Sans", Arial, sans-serif';
+  context.textAlign = 'center';
+  context.fillText(section.number, 96, 116);
+  context.textAlign = 'left';
+  context.fillStyle = '#f6efdf';
+  context.font = '700 92px Alegreya, Georgia, serif';
+  context.fillText(section.label, 176, 130);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
   return texture;
 }
 
@@ -494,7 +503,6 @@ export function createEnvironment(THREE, scene, { sections, anisotropy = 1 }) {
   colliders.push({ type: 'box', x: entrance.position.x, z: entrance.position.z, hw: 3.3, hd: 0.4, rot: entrance.rotation.y });
 
   // ---- Direction signs at each roundabout exit ----------------------------
-  const signPost = new THREE.MeshStandardMaterial({ color: 0x34383f, roughness: 0.6, metalness: 0.4 });
   const signs = [];
   angles.forEach((angle, index) => {
     const r = LAYOUT.roundabout + half + 2.6;
@@ -505,20 +513,24 @@ export function createEnvironment(THREE, scene, { sections, anisotropy = 1 }) {
     group.position.set(x, 0, z);
     // Face traffic arriving round the roundabout.
     group.rotation.y = Math.atan2(-x, -z) + Math.PI / 2;
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 2.1, 8), signPost);
-    post.position.y = 1.05;
-    post.castShadow = true;
-    group.add(post);
+    // Two timber posts and a wide board, high enough to read over the kerb.
+    for (const postX of [-1.5, 1.5]) {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.1, 3.2, 8), m.bark);
+      post.position.set(postX, 1.6, -0.06);
+      post.castShadow = true;
+      group.add(post);
+    }
     // Two single-sided faces so the text reads correctly from both directions.
     const signMaterial = new THREE.MeshBasicMaterial({ map: makeSignTexture(THREE, sections[index]) });
-    const signGeometry = new THREE.PlaneGeometry(2.8, 0.7);
+    const signGeometry = new THREE.PlaneGeometry(3.6, 0.9);
     const board = new THREE.Mesh(signGeometry, signMaterial);
-    board.position.set(0, 2.45, 0.02);
+    board.position.set(0, 2.55, 0.05);
     const back = new THREE.Mesh(signGeometry, signMaterial);
-    back.position.set(0, 2.45, -0.02);
+    back.position.set(0, 2.55, -0.05);
     back.rotation.y = Math.PI;
-    const plate = new THREE.Mesh(new THREE.BoxGeometry(2.86, 0.76, 0.03), signPost);
-    plate.position.y = 2.45;
+    const plate = new THREE.Mesh(new THREE.BoxGeometry(3.68, 0.98, 0.08), m.timberDark);
+    plate.position.y = 2.55;
+    plate.castShadow = true;
     group.add(plate, board, back);
     scene.add(group);
     signs.push(board);
